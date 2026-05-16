@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ASHES OF SAINT VALE // v8</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06070c;--panel:#0e1420;--panel2:#111a2a;
+  --accent:#4cc2ff;--accent2:#ff7a4c;
+  --good:#4dff9a;--bad:#ff4d6d;--warn:#ffd24c;
+  --purple:#b44cff;--teal:#4cffd4;--orange:#ff9a4c;
+  --text:#d6e2ff;--dim:#6c7a93;--border:#1f2b40;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at top,#15233a,#06070c);color:var(--text);font-family:'Share Tech Mono',monospace;overflow-x:hidden;min-height:100vh;}
+#wrap{max-width:980px;margin:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+#header{background:var(--panel);padding:12px;border-radius:14px;border:1px solid var(--border);}
+#title{font-family:Cinzel;font-size:18px;color:var(--accent);letter-spacing:3px;display:flex;justify-content:space-between;align-items:center;}
+#title small{font-family:'Share Tech Mono';font-size:9px;color:var(--dim);}
+#time-banner{margin-top:4px;font-size:9px;padding:3px 8px;border-radius:5px;display:flex;justify-content:space-between;}
+#time-banner.day{background:rgba(255,210,76,.06);border:1px solid rgba(255,210,76,.15);color:var(--warn);}
+#time-banner.night{background:rgba(76,194,255,.06);border:1px solid rgba(76,194,255,.15);color:var(--accent);}
+#chapter-banner{margin-top:3px;font-size:10px;color:var(--accent2);letter-spacing:2px;padding:3px 8px;background:rgba(255,122,76,.08);border-radius:6px;border:1px solid rgba(255,122,76,.2);}
+#mission-banner{margin-top:3px;font-size:10px;color:var(--teal);padding:3px 8px;background:rgba(76,255,212,.06);border-radius:6px;border:1px solid rgba(76,255,212,.15);display:none;}
+#mission-banner.show{display:block;}
+#news-ticker{margin-top:3px;font-size:9px;color:var(--dim);padding:3px 8px;background:var(--panel2);border-radius:5px;border:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#news-ticker span{color:var(--accent2);}
+#combo-bar{margin-top:4px;display:none;align-items:center;gap:8px;padding:4px 8px;background:var(--panel2);border:1px solid rgba(255,210,76,.3);border-radius:8px;}
+#combo-bar.show{display:flex;}
+#combo-label{font-size:9px;color:var(--warn);}
+#combo-pips{display:flex;gap:3px;}
+.combo-pip{width:10px;height:10px;border-radius:2px;background:var(--border);transition:background .2s;}
+.combo-pip.filled{background:var(--warn);box-shadow:0 0 4px var(--warn);}
+#combo-bonus{font-size:9px;color:var(--warn);display:none;}
+#combo-bonus.show{display:block;}
+#hpbar-wrap{margin-top:8px;}
+#hpbar-label{font-size:10px;color:var(--dim);margin-bottom:2px;display:flex;justify-content:space-between;}
+#hpbar-track{height:9px;background:var(--panel2);border-radius:5px;overflow:hidden;border:1px solid var(--border);}
+#hpbar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--good),#2aff7a);transition:width .4s cubic-bezier(.4,0,.2,1),background .4s;}
+#hpbar-fill.mid{background:linear-gradient(90deg,var(--warn),#ffaa00);}
+#hpbar-fill.low{background:linear-gradient(90deg,var(--bad),#ff2244);animation:pulse .6s infinite alternate;}
+@keyframes pulse{from{opacity:1}to{opacity:.5}}
+/* XP bar */
+#xpbar-wrap{margin-top:4px;}
+#xpbar-label{font-size:9px;color:var(--dim);margin-bottom:2px;display:flex;justify-content:space-between;}
+#xpbar-track{height:5px;background:var(--panel2);border-radius:3px;overflow:hidden;border:1px solid var(--border);}
+#xpbar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--purple),#e070ff);transition:width .4s;}
+#stats{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;}
+.stat{background:var(--panel2);padding:4px;border-radius:7px;text-align:center;font-size:10px;border:1px solid var(--border);}
+.stat span{color:var(--accent);}
+#wanted-bar{margin-top:6px;display:flex;align-items:center;gap:7px;font-size:10px;color:var(--dim);}
+.star{font-size:13px;color:var(--border);transition:color .3s;}
+.star.lit{color:var(--bad);text-shadow:0 0 5px var(--bad);}
+/* Weight bar */
+#weight-bar{margin-top:5px;display:flex;align-items:center;gap:8px;font-size:9px;color:var(--dim);}
+#weight-track{flex:1;height:5px;background:var(--panel2);border-radius:3px;overflow:hidden;border:1px solid var(--border);}
+#weight-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .3s;}
+#weight-fill.heavy{background:var(--warn);}
+#weight-fill.overloaded{background:var(--bad);}
+#companion-badge{margin-top:4px;display:none;align-items:center;gap:8px;padding:5px 9px;background:var(--panel2);border:1px solid rgba(76,255,212,.3);border-radius:9px;}
+#companion-badge.show{display:flex;}
+#comp-icon{font-size:17px;}
+#comp-info{font-size:10px;flex:1;}
+#comp-name{color:var(--teal);}
+#comp-hp-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:80px;margin-top:2px;}
+#comp-hp-fill{height:100%;background:var(--teal);border-radius:2px;transition:width .3s;}
+#comp-mood{font-size:9px;color:var(--dim);margin-top:2px;font-style:italic;}
+#statusbar{display:flex;gap:4px;margin-top:6px;font-size:10px;flex-wrap:wrap;}
+.sbadge{padding:2px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--border);color:var(--dim);}
+.sbadge.active{border-color:var(--bad);color:var(--bad);}
+.sbadge.on{border-color:var(--good);color:var(--good);}
+.sbadge.perk{border-color:rgba(180,76,255,.4);color:var(--purple);}
+.sbadge.stun{border-color:var(--warn);color:var(--warn);animation:pulse .5s infinite alternate;}
+.sbadge.burn{border-color:var(--orange);color:var(--orange);}
+#skillbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;}
+.skillbadge{background:var(--panel2);padding:4px;border-radius:6px;font-size:10px;text-align:center;border:1px solid var(--border);color:var(--dim);cursor:pointer;transition:all .15s;}
+.skillbadge:hover{border-color:var(--accent);}
+.skillbadge span{color:var(--accent);}
+.skillbadge .skill-xp{font-size:8px;color:var(--dim);margin-top:2px;}
+#savebar{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap;}
+.savebtn{flex:1;min-width:55px;padding:4px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--dim);font-family:'Share Tech Mono';font-size:9px;cursor:pointer;transition:all .15s;}
+.savebtn:hover{border-color:var(--accent);color:var(--accent);}
+.savebtn.hi{border-color:rgba(76,194,255,.3);color:var(--accent);}
+/* Prestige badge */
+#prestige-badge{display:none;margin-top:4px;padding:3px 8px;background:rgba(180,76,255,.08);border:1px solid rgba(180,76,255,.3);border-radius:5px;font-size:9px;color:var(--purple);}
+#prestige-badge.show{display:block;}
+#map{background:var(--panel);border:1px solid var(--border);padding:10px;border-radius:14px;}
+#mapgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.node{padding:7px 3px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;text-align:center;cursor:pointer;font-size:10px;transition:all .2s;user-select:none;position:relative;}
+.node:hover{border-color:var(--accent);color:var(--accent);}
+.node.active{border-color:var(--accent);box-shadow:0 0 10px rgba(76,194,255,.2);color:var(--accent);}
+.node.cleared{border-color:var(--good);}
+.node.safehouse{background:rgba(77,255,154,.04);border-color:rgba(77,255,154,.25);}
+.node.night-active{border-color:rgba(76,194,255,.4);}
+.node .threat{font-size:8px;color:var(--dim);margin-top:2px;}
+.node.cleared .threat{color:var(--good);}
+.node .zone-tag{font-size:7px;color:var(--accent2);margin-top:1px;}
+.node .mdot{position:absolute;top:3px;right:3px;width:5px;height:5px;background:var(--teal);border-radius:50%;display:none;}
+.node .mdot.show{display:block;}
+.node .safe-icon{position:absolute;top:3px;left:3px;font-size:8px;display:none;}
+.node .safe-icon.show{display:block;}
+.node .npc-dot{position:absolute;bottom:3px;right:3px;width:5px;height:5px;background:var(--purple);border-radius:50%;display:none;}
+.node .npc-dot.show{display:block;}
+.node .event-dot{position:absolute;bottom:3px;left:3px;font-size:8px;display:none;}
+.node .event-dot.show{display:block;}
+#eco-bar{margin-top:6px;font-size:10px;color:var(--dim);padding:4px 8px;background:var(--panel2);border-radius:5px;display:flex;gap:10px;flex-wrap:wrap;}
+.eco-item span{color:var(--warn);}
+#factions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px;}
+.faction{background:var(--panel2);padding:4px;border-radius:7px;font-size:10px;text-align:center;border:1px solid var(--border);}
+.faction .rep{font-size:11px;color:var(--accent);}
+.faction .rep.hostile{color:var(--bad);}
+.faction .rep.trust{color:var(--good);}
+#game{background:var(--panel);border-radius:14px;border:1px solid var(--border);padding:10px;}
+#multi-enemy-panel{display:none;flex-direction:column;gap:5px;margin-bottom:7px;}
+#multi-enemy-panel.show{display:flex;}
+.enemy-card{background:var(--panel2);border:1px solid var(--bad);border-radius:9px;padding:7px;}
+.enemy-card.dead{border-color:var(--dim);opacity:.4;}
+.enemy-card.targeted{border-color:var(--warn);box-shadow:0 0 7px rgba(255,210,76,.25);}
+.enemy-card-name{font-size:11px;color:var(--bad);margin-bottom:2px;display:flex;justify-content:space-between;}
+.enemy-card-bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:2px;}
+.enemy-card-fill{height:100%;background:var(--bad);border-radius:3px;transition:width .3s;}
+.enemy-card-tag{font-size:9px;color:var(--dim);}
+.enemy-status-tags{display:flex;gap:3px;margin-top:2px;flex-wrap:wrap;}
+.etag{font-size:8px;padding:1px 4px;border-radius:3px;}
+.etag.stun{background:rgba(255,210,76,.15);color:var(--warn);}
+.etag.burn{background:rgba(255,154,76,.15);color:var(--orange);}
+.etag.shield{background:rgba(77,255,154,.15);color:var(--good);}
+#log{height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:6px;}
+.msg{padding:7px;border-left:2px solid var(--accent);background:rgba(255,255,255,.03);border-radius:7px;font-size:12px;animation:fadein .2s ease;line-height:1.5;}
+@keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.msg.danger{border-left-color:var(--bad);}
+.msg.good{border-left-color:var(--good);}
+.msg.dim{border-left-color:var(--dim);color:var(--dim);}
+.msg.warn{border-left-color:var(--warn);color:var(--warn);}
+.msg.mara{border-left-color:var(--purple);color:#d9b3ff;}
+.msg.mission{border-left-color:var(--teal);color:var(--teal);background:rgba(76,255,212,.04);}
+.msg.chapter{border-left-color:var(--accent2);background:rgba(255,122,76,.07);color:var(--accent2);}
+.msg.perk{border-left-color:var(--purple);background:rgba(180,76,255,.06);color:#d9b3ff;}
+.msg.lore{border-left-color:var(--dim);background:rgba(108,122,147,.05);color:var(--dim);font-style:italic;}
+.msg.ending{border-left-color:var(--accent);background:rgba(76,194,255,.05);color:var(--accent);font-size:13px;line-height:1.8;}
+.msg.epilogue{border-left-color:var(--purple);background:rgba(180,76,255,.05);color:#d9b3ff;line-height:1.8;}
+.msg.divider{border-left:none;background:none;padding:2px 7px;color:var(--dim);font-size:9px;letter-spacing:2px;}
+.msg.combat-header{border-left-color:var(--accent2);background:rgba(255,122,76,.05);color:var(--accent2);}
+.msg.rival{border-left-color:var(--orange);color:var(--orange);background:rgba(255,154,76,.04);}
+.msg.comp{border-left-color:var(--teal);color:var(--teal);background:rgba(76,255,212,.04);}
+.msg.achieve{border-left-color:var(--warn);background:rgba(255,210,76,.05);color:var(--warn);}
+.msg.news{border-left-color:var(--accent2);color:var(--accent2);background:rgba(255,122,76,.04);}
+.msg.npc{border-left-color:var(--purple);background:rgba(180,76,255,.04);color:#d9b3ff;}
+.msg.env{border-left-color:var(--teal);background:rgba(76,255,212,.06);color:var(--teal);}
+.msg.combo{border-left-color:var(--warn);background:rgba(255,210,76,.08);color:var(--warn);font-size:14px;}
+.msg.counter{border-left-color:var(--good);background:rgba(77,255,154,.06);color:var(--good);}
+.msg.craft{border-left-color:var(--orange);background:rgba(255,154,76,.05);color:var(--orange);}
+.msg.ambient{border-left-color:var(--dim);color:var(--dim);font-style:italic;font-size:11px;}
+.msg.prestige{border-left-color:var(--purple);background:rgba(180,76,255,.08);color:var(--purple);font-size:13px;}
+#choices{margin-top:9px;display:flex;flex-direction:column;gap:6px;}
+.choice{padding:9px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:var(--text);cursor:pointer;font-family:'Share Tech Mono';font-size:12px;text-align:left;transition:all .15s;width:100%;}
+.choice:hover{border-color:var(--accent);color:var(--accent);}
+.choice:active{transform:scale(.98);}
+.choice.dbtn{border-color:rgba(255,77,109,.3);color:var(--bad);}
+.choice.gbtn{border-color:rgba(77,255,154,.3);color:var(--good);}
+.choice.pbtn{border-color:rgba(180,76,255,.3);color:var(--purple);}
+.choice.wbtn{border-color:rgba(255,210,76,.3);color:var(--warn);}
+.choice.mbtn{border-color:rgba(76,255,212,.3);color:var(--teal);}
+.choice.special{border-color:rgba(76,194,255,.4);background:rgba(76,194,255,.03);}
+.choice.rival-btn{border-color:rgba(255,154,76,.3);color:var(--orange);}
+.choice.env-btn{border-color:rgba(76,255,212,.4);color:var(--teal);background:rgba(76,255,212,.03);}
+.choice.counter-btn{border-color:rgba(77,255,154,.4);color:var(--good);background:rgba(77,255,154,.04);}
+.choice.npc-btn{border-color:rgba(180,76,255,.3);color:var(--purple);}
+.choice.craft-btn{border-color:rgba(255,154,76,.3);color:var(--orange);background:rgba(255,154,76,.03);}
+.choice.prestige-btn{border-color:rgba(180,76,255,.5);color:var(--purple);background:rgba(180,76,255,.05);}
+#invpanel,#modpanel,#statspanel,#lorepanel,#companel,#codexpanel,#achievepanel,#mission-log-panel,#relpanel,#newspanel,#craftpanel,#skilltreepanel{background:var(--panel);border-radius:14px;border:1px solid var(--border);padding:10px;}
+.inv-title{font-size:10px;color:var(--dim);margin-bottom:5px;display:flex;justify-content:space-between;}
+#invgrid,#modgrid,#lore-grid,#achieve-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.invitem{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:11px;cursor:pointer;transition:all .15s;position:relative;}
+.invitem:hover{border-color:var(--good);color:var(--good);}
+.invitem .item-weight{position:absolute;top:2px;right:4px;font-size:8px;color:var(--dim);}
+.modbadge{background:var(--panel2);border:1px solid rgba(76,194,255,.3);border-radius:7px;padding:4px 8px;font-size:10px;color:var(--accent);}
+.perk-badge{background:var(--panel2);border:1px solid rgba(180,76,255,.3);border-radius:7px;padding:4px 8px;font-size:10px;color:var(--purple);}
+.lore-entry{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font-size:11px;color:var(--dim);font-style:italic;width:100%;}
+.lore-entry .lore-title{color:var(--accent2);font-style:normal;font-size:9px;margin-bottom:2px;}
+#stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;}
+.stat-row{background:var(--panel2);border-radius:7px;padding:6px 9px;font-size:11px;border:1px solid var(--border);display:flex;justify-content:space-between;}
+.stat-row span{color:var(--accent);}
+.achieve-badge{background:var(--panel2);border:1px solid rgba(255,210,76,.2);border-radius:7px;padding:4px 8px;font-size:10px;color:var(--warn);}
+.achieve-badge.locked{opacity:.3;color:var(--dim);border-color:var(--border);}
+.codex-entry{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font-size:11px;margin-bottom:5px;}
+.codex-entry .codex-title{color:var(--accent);font-size:9px;margin-bottom:2px;}
+.codex-entry .codex-body{color:var(--dim);}
+.mission-entry{background:var(--panel2);border:1px solid rgba(76,255,212,.15);border-radius:7px;padding:7px 9px;font-size:11px;margin-bottom:5px;}
+.mission-entry .m-title{color:var(--teal);font-size:10px;margin-bottom:2px;display:flex;justify-content:space-between;}
+.mission-entry .m-desc{color:var(--dim);}
+.mission-entry.active{border-color:var(--teal);}
+.mission-entry.done{border-color:var(--good);opacity:.6;}
+.mission-entry.failed{border-color:var(--bad);opacity:.4;}
+#rel-web{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.rel-card{background:var(--panel2);border-radius:8px;padding:8px;border:1px solid var(--border);}
+.rel-card .rel-name{font-size:10px;color:var(--accent);margin-bottom:4px;}
+.rel-bar-wrap{display:flex;align-items:center;gap:6px;}
+.rel-bar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.rel-bar-fill{height:100%;border-radius:3px;transition:width .4s;}
+.rel-bar-fill.pos{background:var(--good);}
+.rel-bar-fill.neg{background:var(--bad);}
+.rel-bar-fill.neutral{background:var(--dim);}
+.rel-score{font-size:9px;width:30px;text-align:right;}
+.rel-status{font-size:9px;color:var(--dim);margin-top:2px;font-style:italic;}
+.news-entry{background:var(--panel2);border:1px solid rgba(255,122,76,.15);border-radius:7px;padding:7px 9px;margin-bottom:5px;}
+.news-entry .news-headline{color:var(--accent2);font-size:10px;margin-bottom:2px;}
+.news-entry .news-body{color:var(--dim);font-size:11px;}
+/* Crafting panel */
+.craft-recipe{background:var(--panel2);border:1px solid rgba(255,154,76,.2);border-radius:8px;padding:8px;margin-bottom:6px;}
+.craft-recipe .craft-name{color:var(--orange);font-size:11px;margin-bottom:3px;}
+.craft-recipe .craft-needs{font-size:10px;color:var(--dim);}
+.craft-recipe .craft-result{font-size:10px;color:var(--good);margin-top:2px;}
+/* Skill tree panel */
+.skill-tree-node{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:5px;}
+.skill-tree-node.unlocked{border-color:var(--accent);}
+.skill-tree-node.maxed{border-color:var(--good);}
+.skill-tree-node .stn-name{color:var(--accent);font-size:11px;margin-bottom:2px;}
+.skill-tree-node .stn-desc{font-size:10px;color:var(--dim);}
+.skill-tree-node .stn-cost{font-size:9px;color:var(--warn);margin-top:2px;}
+/* Companion cards */
+.comp-card{background:var(--panel2);border:1px solid rgba(76,255,212,.2);border-radius:10px;padding:10px;margin-bottom:7px;cursor:pointer;}
+.comp-card.active-comp{border-color:var(--teal);box-shadow:0 0 6px rgba(76,255,212,.1);}
+.comp-card-header{display:flex;gap:10px;align-items:center;margin-bottom:4px;}
+.comp-emoji{font-size:22px;}
+.comp-card-name{font-size:12px;color:var(--teal);}
+.comp-card-sub{font-size:9px;color:var(--dim);}
+.comp-card-hp-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin:3px 0;}
+.comp-card-hp-fill{height:100%;background:var(--teal);border-radius:2px;transition:width .3s;}
+.comp-abilities{font-size:10px;color:var(--dim);margin-top:3px;}
+.comp-abilities span{color:var(--teal);}
+#perk-overlay{display:none;position:fixed;inset:0;background:rgba(6,7,12,.93);z-index:100;align-items:center;justify-content:center;}
+#perk-overlay.show{display:flex;}
+#perk-box{background:var(--panel);border:1px solid var(--purple);border-radius:18px;padding:18px;max-width:420px;width:90%;}
+#perk-box h2{font-family:Cinzel;color:var(--purple);margin-bottom:5px;font-size:15px;}
+#perk-box p{font-size:11px;color:var(--dim);margin-bottom:12px;}
+#perk-choices{display:flex;flex-direction:column;gap:7px;}
+.perk-choice{padding:11px;background:var(--panel2);border:1px solid rgba(180,76,255,.4);border-radius:9px;cursor:pointer;transition:all .15s;}
+.perk-choice:hover{border-color:var(--purple);background:rgba(180,76,255,.07);}
+.perk-choice .perk-name{color:var(--purple);font-size:12px;margin-bottom:2px;}
+.perk-choice .perk-desc{font-size:10px;color:var(--dim);}
+#achievement-flash{position:fixed;top:14px;right:14px;background:var(--panel);border:1px solid var(--warn);border-radius:10px;padding:9px 14px;font-size:11px;color:var(--warn);z-index:200;transform:translateY(-80px);transition:transform .4s;pointer-events:none;}
+#achievement-flash.show{transform:translateY(0);}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--panel);border:1px solid var(--accent);border-radius:9px;padding:9px 18px;font-size:12px;color:var(--accent);transition:transform .3s;z-index:999;pointer-events:none;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="header">
+  <div id="title">ASHES OF SAINT VALE <small>// v8</small></div>
+  <div id="prestige-badge">PRESTIGE RUN</div>
+  <div id="time-banner" class="day">
+    <span id="time-label">DAY — Market open.</span>
+    <span id="time-turn">Turn 0</span>
+  </div>
+  <div id="chapter-banner">CHAPTER 1 — THE PACKAGE</div>
+  <div id="mission-banner">MISSION ACTIVE</div>
+  <div id="news-ticker">// SAINT VALE CITY FEED — <span id="news-text">No major incidents.</span></div>
+  <div id="combo-bar">
+    <div id="combo-label">COMBO</div>
+    <div id="combo-pips"><div class="combo-pip" id="cp1"></div><div class="combo-pip" id="cp2"></div><div class="combo-pip" id="cp3"></div></div>
+    <div id="combo-bonus">MOMENTUM +30% DMG</div>
+  </div>
+  <div id="hpbar-wrap">
+    <div id="hpbar-label"><span>INTEGRITY</span><span id="hp-text">100/100</span></div>
+    <div id="hpbar-track"><div id="hpbar-fill" style="width:100%"></div></div>
+  </div>
+  <div id="xpbar-wrap">
+    <div id="xpbar-label"><span id="xp-label">XP</span><span id="xp-text">0/100</span></div>
+    <div id="xpbar-track"><div id="xpbar-fill" style="width:0%"></div></div>
+  </div>
+  <div id="weight-bar">
+    <span>CARRY</span>
+    <div id="weight-track"><div id="weight-fill" style="width:0%"></div></div>
+    <span id="weight-text">0/10</span>
+  </div>
+  <div id="stats">
+    <div class="stat">AMMO <span id="s-ammo">12</span></div>
+    <div class="stat">CRED <span id="s-cred">50</span></div>
+    <div class="stat">LVL <span id="s-lvl">1</span></div>
+    <div class="stat">KILLS <span id="s-kills">0</span></div>
+    <div class="stat">CH <span id="s-chapter">1</span></div>
+    <div class="stat">ACH <span id="s-achieve">0</span></div>
+    <div class="stat">NG+ <span id="s-prestige">0</span></div>
+  </div>
+  <div id="wanted-bar">
+    <span>WANTED</span>
+    <span class="star" id="w1">★</span><span class="star" id="w2">★</span>
+    <span class="star" id="w3">★</span><span class="star" id="w4">★</span><span class="star" id="w5">★</span>
+    <span id="wanted-label" style="color:var(--dim)">CLEAN</span>
+  </div>
+  <div id="companion-badge">
+    <div id="comp-icon">?</div>
+    <div id="comp-info">
+      <div id="comp-name">COMPANION</div>
+      <div id="comp-hp-bar"><div id="comp-hp-fill" style="width:100%"></div></div>
+      <div id="comp-mood">...</div>
+    </div>
+  </div>
+  <div id="statusbar">
+    <div class="sbadge" id="badge-bleed">BLEED:0</div>
+    <div class="sbadge" id="badge-stun" style="display:none">STUNNED</div>
+    <div class="sbadge" id="badge-burn" style="display:none">BURN:0</div>
+    <div class="sbadge" id="badge-armor">ARMOR:0</div>
+    <div class="sbadge" id="badge-weapon">PISTOL</div>
+    <div class="sbadge" id="badge-mara">MARA:OFFLINE</div>
+    <div id="perk-badges"></div>
+  </div>
+  <div id="skillbar">
+    <div class="skillbadge" onclick="openSkillTree('combat')">COMBAT <span id="sk-combat">1</span><div class="skill-xp" id="skxp-combat">0/50 XP</div></div>
+    <div class="skillbadge" onclick="openSkillTree('stealth')">STEALTH <span id="sk-stealth">0</span><div class="skill-xp" id="skxp-stealth">0/50 XP</div></div>
+    <div class="skillbadge" onclick="openSkillTree('tech')">TECH <span id="sk-tech">0</span><div class="skill-xp" id="skxp-tech">0/50 XP</div></div>
+    <div class="skillbadge" onclick="openSkillTree('survival')">SURVIVAL <span id="sk-survival">0</span><div class="skill-xp" id="skxp-survival">0/50 XP</div></div>
+  </div>
+  <div id="savebar">
+    <button class="savebtn" onclick="saveGame()">SAVE</button>
+    <button class="savebtn" onclick="loadGame()">LOAD</button>
+    <button class="savebtn hi" onclick="showStats()">STATS</button>
+    <button class="savebtn" onclick="showMissionLog()">MISSIONS</button>
+    <button class="savebtn" onclick="togglePanel('codexpanel')">CODEX</button>
+    <button class="savebtn" onclick="togglePanel('achievepanel')">ACH</button>
+    <button class="savebtn" onclick="togglePanel('relpanel')">REL</button>
+    <button class="savebtn" onclick="togglePanel('newspanel')">NEWS</button>
+    <button class="savebtn" onclick="togglePanel('craftpanel')">CRAFT</button>
+    <button class="savebtn" onclick="if(confirm('Hard reset?'))resetGame()">RESET</button>
+  </div>
+</div>
+
+<div id="map">
+  <div style="font-size:9px;color:var(--dim);margin-bottom:4px">// CITY GRID · tap to travel · dots = mission/NPC/event</div>
+  <div id="mapgrid">
+    <div class="node active" data-zone="SPRAWL" onclick="travel('SPRAWL',this)">SPRAWL<div class="threat" id="th-SPRAWL">THREAT ●●</div><div class="zone-tag">CH.1</div><div class="mdot" id="dot-SPRAWL"></div><div class="safe-icon" id="safe-SPRAWL">🏠</div><div class="npc-dot" id="npc-SPRAWL"></div><div class="event-dot" id="ev-SPRAWL"></div></div>
+    <div class="node" data-zone="MARKET" onclick="travel('MARKET',this)">MARKET<div class="threat" id="th-MARKET">THREAT ●</div><div class="zone-tag">CH.1</div><div class="mdot" id="dot-MARKET"></div><div class="safe-icon" id="safe-MARKET">🏠</div><div class="npc-dot" id="npc-MARKET"></div><div class="event-dot" id="ev-MARKET"></div></div>
+    <div class="node" data-zone="LANE" onclick="travel('LANE',this)">RED LANTERN<div class="threat" id="th-LANE">THREAT ●●●</div><div class="zone-tag">CH.1</div><div class="mdot" id="dot-LANE"></div><div class="safe-icon" id="safe-LANE">🏠</div><div class="npc-dot" id="npc-LANE"></div><div class="event-dot" id="ev-LANE"></div></div>
+    <div class="node" data-zone="BRIDGE" onclick="travel('BRIDGE',this)">BRIDGE<div class="threat" id="th-BRIDGE">THREAT ●●●●</div><div class="zone-tag">CH.2</div><div class="mdot" id="dot-BRIDGE"></div><div class="safe-icon" id="safe-BRIDGE">🏠</div><div class="npc-dot" id="npc-BRIDGE"></div><div class="event-dot" id="ev-BRIDGE"></div></div>
+    <div class="node" data-zone="CHURCH" onclick="travel('CHURCH',this)">CATHEDRAL<div class="threat" id="th-CHURCH">THREAT ●●●●●</div><div class="zone-tag">CH.3</div><div class="mdot" id="dot-CHURCH"></div><div class="safe-icon" id="safe-CHURCH">🏠</div><div class="npc-dot" id="npc-CHURCH"></div><div class="event-dot" id="ev-CHURCH"></div></div>
+    <div class="node" data-zone="DEPTHS" onclick="travel('DEPTHS',this)">UNDERSEA<div class="threat" id="th-DEPTHS">THREAT ●●●●●●</div><div class="zone-tag">CH.4</div><div class="mdot" id="dot-DEPTHS"></div><div class="safe-icon" id="safe-DEPTHS">🏠</div><div class="npc-dot" id="npc-DEPTHS"></div><div class="event-dot" id="ev-DEPTHS"></div></div>
+    <div class="node" data-zone="TOWER" onclick="travel('TOWER',this)">SYND.TOWER<div class="threat" id="th-TOWER">THREAT ●●●●●●●</div><div class="zone-tag">S.5</div><div class="mdot" id="dot-TOWER"></div><div class="safe-icon" id="safe-TOWER">🏠</div><div class="npc-dot" id="npc-TOWER"></div><div class="event-dot" id="ev-TOWER"></div></div>
+    <div class="node" data-zone="RAIL" onclick="travel('RAIL',this)">DEAD RAIL<div class="threat" id="th-RAIL">THREAT ●●●●●</div><div class="zone-tag">S.2-3</div><div class="mdot" id="dot-RAIL"></div><div class="safe-icon" id="safe-RAIL">🏠</div><div class="npc-dot" id="npc-RAIL"></div><div class="event-dot" id="ev-RAIL"></div></div>
+  </div>
+  <div id="eco-bar">
+    <div class="eco-item">MED <span id="eco-medkit">10</span>C</div>
+    <div class="eco-item">STIM <span id="eco-stim">25</span>C</div>
+    <div class="eco-item">SMG <span id="eco-smg">30</span>C</div>
+    <div class="eco-item">MARKET: <span id="eco-state">NORMAL</span></div>
+    <div class="eco-item">TIME: <span id="eco-time">DAY</span></div>
+  </div>
+  <div id="factions">
+    <div class="faction">SYNDICATE<div class="rep" id="f-SYNDICATE">0</div></div>
+    <div class="faction">UNDERSEA<div class="rep" id="f-UNDERSEA">0</div></div>
+    <div class="faction">CULT<div class="rep" id="f-CULT">0</div></div>
+    <div class="faction">STREET<div class="rep" id="f-STREET">0</div></div>
+  </div>
+</div>
+
+<div id="game">
+  <div id="multi-enemy-panel"></div>
+  <div id="log"></div>
+  <div id="choices"></div>
+</div>
+
+<div id="newspanel" style="display:none">
+  <div class="inv-title"><span>// CITY FEED</span><span onclick="togglePanel('newspanel')" style="cursor:pointer;color:var(--bad)">X</span></div>
+  <div id="news-entries"><span style="color:var(--dim);font-size:11px">No broadcasts yet.</span></div>
+</div>
+<div id="relpanel" style="display:none">
+  <div class="inv-title"><span>// RELATIONSHIP WEB</span><span onclick="togglePanel('relpanel')" style="cursor:pointer;color:var(--bad)">X</span></div>
+  <div id="rel-web"></div>
+</div>
+<div id="companel">
+  <div class="inv-title"><span>// COMPANIONS</span><span id="comp-count">none</span></div>
+  <div id="comp-cards"></div>
+</div>
+<div id="craftpanel" style="display:none">
+  <div class="inv-title"><span>// CRAFTING BENCH</span><span onclick="togglePanel('craftpanel')" style="cursor:pointer;color:var(--bad)">X</span></div>
+  <div id="craft-recipes"></div>
+</div>
+<div id="skilltreepanel" style="display:none">
+  <div class="inv-title"><span id="skilltree-title">// SKILL TREE</span><span onclick="togglePanel('skilltreepanel')" style="cursor:pointer;color:var(--bad)">X</span></div>
+  <div id="skilltree-nodes"></div>
+</div>
+<div id="mission-log-panel">
+  <div class="inv-title"><span>// MISSION LOG</span><span id="mission-count">0</span></div>
+  <div id="mission-entries"></div>
+</div>
+<div id="invpanel">
+  <div class="inv-title"><span>// INVENTORY</span><span id="inv-count">0/10</span></div>
+  <div id="invgrid"></div>
+</div>
+<div id="modpanel">
+  <div class="inv-title"><span>// MODS + PERKS</span></div>
+  <div id="modgrid"></div>
+</div>
+<div id="lorepanel">
+  <div class="inv-title"><span>// LORE FRAGMENTS</span><span id="lore-count">0</span></div>
+  <div id="lore-grid"></div>
+</div>
+<div id="achievepanel" style="display:none">
+  <div class="inv-title"><span>// ACHIEVEMENTS</span><span onclick="togglePanel('achievepanel')" style="cursor:pointer;color:var(--bad)">X</span></div>
+  <div id="achieve-grid"></div>
+</div>
+<div id="codexpanel" style="display:none">
+  <div class="inv-title"><span>// CODEX</span><span onclick="togglePanel('codexpanel')" style="cursor:pointer;color:var(--bad)">X</span></div>
+  <div id="codex-entries"></div>
+</div>
+<div id="statspanel" style="display:none">
+  <div class="inv-title"><span>// COMBAT RECORD</span><span onclick="document.getElementById('statspanel').style.display='none'" style="cursor:pointer;color:var(--bad)">X</span></div>
+  <div id="stats-grid"></div>
+</div>
+</div>
+
+<div id="perk-overlay">
+  <div id="perk-box">
+    <h2>LEVEL UP</h2>
+    <p>Neural expansion detected. Choose one augmentation.</p>
+    <div id="perk-choices"></div>
+  </div>
+</div>
+<div id="achievement-flash">ACHIEVEMENT</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+// ═══ STATE ════════════════════════════════════════════════════════════════════
+var G = {
+  hp:100, maxHp:100, ammo:12, cred:50, lvl:1, xp:0, xpNext:100,
+  kills:0, wanted:0, chapter:1, turn:0, isNight:false, combo:0,
+  prestige:0,
+  weapon:'PISTOL', location:'SPRAWL', armor:0, inCombat:false,
+  inv:[], mods:[], perks:[], lore:[], achievements:[], newsLog:[],
+  // Skill XP system — each skill has its own XP pool
+  skillXP:{combat:0, stealth:0, tech:0, survival:0},
+  skillLvl:{combat:1, stealth:0, tech:0, survival:0},
+  skills:{combat:1, stealth:0, tech:0, survival:0},
+  status:{bleed:0, burn:0, stun:0, shield:0, fireLoaded:0},
+  stats:{dmgDealt:0, dmgTaken:0, crits:0, misses:0, itemsUsed:0,
+         retreats:0, highestDmg:0, totalFights:0, multiKills:0,
+         missionsComplete:0, ghostRuns:0, companionKills:0,
+         counterAttacks:0, envKills:0, comboHits:0, crafted:0},
+  safeHouses:{},
+  // Zone events — random ambient events per zone
+  zoneEvents:{},
+  world:{
+    SPRAWL:{cleared:false,threat:2}, MARKET:{cleared:false,threat:1},
+    LANE:{cleared:false,threat:3},   BRIDGE:{cleared:false,threat:4},
+    CHURCH:{cleared:false,threat:5}, DEPTHS:{cleared:false,threat:6},
+    TOWER:{cleared:false,threat:7},  RAIL:{cleared:false,threat:5}
+  },
+  economy:{medkit:10, stim:25, nanopatch:35, emp:20, smg:30, rifle:50, shotgun:60},
+  factions:{SYNDICATE:0, UNDERSEA:0, CULT:0, STREET:0},
+  relationships:{
+    mara:{score:0}, voss:{score:0}, kael:{score:0},
+    sable:{score:0}, riven:{score:0}, echo:{score:0}
+  },
+  flags:{
+    package_seen:false, met_mara:false, bridge_bypassed:false,
+    mara_missing:false, mara_found:false, mara_betrayed:false, mara_finale:false,
+    cult_agro:false, boss_dead:false,
+    mara_q1:false, mara_q2:false, mara_q3:false, mara_q4:false, mara_q5:false,
+    ch2_unlocked:false, ch3_unlocked:false, ch4_unlocked:false,
+    // Mission flags
+    s1_offered:false, s1_step:0, s1_done:false, s1_silent:false,
+    s2_offered:false, s2_step:0, s2_done:false,
+    s3_offered:false, s3_step:0, s3_done:false, s3_broadcast:false,
+    s4_offered:false, s4_step:0, s4_done:false, s4_cult_spared:false,
+    s5_offered:false, s5_step:0, s5_done:false, s5_tower_burned:false,
+    // NPC flags
+    sable_met:false, sable_quest:false, sable_quest_done:false,
+    riven_met:false, riven_intel:false,
+    echo_met:false, echo_allied:false, echo_lore_shared:false,
+    // Rival
+    rival_met:false, rival_allied:false, rival_dead:false,
+    rival_interfered_s3:false, rival_interfered_s4:false, rival_tower_helped:false,
+    // Bounty
+    bounty_active:false, bounty_hunter_spawned:false, bounty_kills:0,
+    // Companion
+    comp_offered:false,
+    // Prestige
+    epilogue_shown:false
+  },
+  companion:null,
+  mara:{active:false, support:false, trust:0},
+  missions:[], codex:[]
+};
+
+// ═══ STATIC DATA ══════════════════════════════════════════════════════════════
+
+// Item weights — affects carry limit (max 10 weight)
+var ITEM_WEIGHTS = {
+  medkit:1, stim:1, nanopatch:1, bleed_kit:1,
+  armor_vest:3, emp:2, fire_round:1, sable_kit:1,
+  data_chip:0, black_box:1, cult_relic:1, tower_key:0,
+  // Crafted items
+  super_stim:2, armor_patch:1, incendiary_round:1, neural_boost:1
+};
+
+var ITEMS = {
+  medkit:       {name:'Medkit',          heal:30,  type:'consumable'},
+  stim:         {name:'Stim Pack',       heal:60,  type:'consumable'},
+  nanopatch:    {name:'Nano Patch',      heal:45,  type:'consumable'},
+  bleed_kit:    {name:'Field Stitch',    heal:15,  type:'consumable'},
+  armor_vest:   {name:'Armor Vest',      armor:10, type:'armor'},
+  emp:          {name:'EMP Grenade',     dmg:25,   type:'throwable'},
+  fire_round:   {name:'Fire Rounds',               type:'ammo'},
+  sable_kit:    {name:"Sable's Kit",     heal:50,  type:'consumable'},
+  data_chip:    {name:'Data Chip',       quest:true,type:'quest'},
+  black_box:    {name:'Black Box',       quest:true,type:'quest'},
+  cult_relic:   {name:'Cult Relic',      quest:true,type:'quest'},
+  tower_key:    {name:'Tower Key',       quest:true,type:'quest'},
+  // Crafted
+  super_stim:   {name:'Super Stim',      heal:90,  type:'consumable'},
+  armor_patch:  {name:'Armor Patch',     armor:5,  type:'armor'},
+  incendiary_round:{name:'Incend. Rounds',          type:'ammo'},
+  neural_boost: {name:'Neural Boost',    skillXP:30,type:'consumable'}
+};
+
+// Crafting recipes — {needs:[itemIds...], result:itemId, skillReq:{skill,lvl}}
+var RECIPES = [
+  {id:'r1', name:'Super Stim',        needs:['stim','medkit'],              result:'super_stim',       desc:'Combine Stim + Medkit for a 90 HP restore'},
+  {id:'r2', name:'Armor Patch',       needs:['bleed_kit','bleed_kit'],      result:'armor_patch',      desc:'Two Field Stitch kits yield an emergency armor patch'},
+  {id:'r3', name:'Incendiary Rounds', needs:['fire_round','emp'],           result:'incendiary_round', desc:'EMP + Fire Rounds = explosive incendiary ammo', skillReq:{skill:'tech',lvl:2}},
+  {id:'r4', name:'Neural Boost',      needs:['nanopatch','nanopatch'],      result:'neural_boost',     desc:'Two Nano Patches synthesised into a skill XP booster', skillReq:{skill:'survival',lvl:1}}
+];
+
+var WEAPONS = {
+  PISTOL:  {dmg:[4,8],   acc:.85,ammoUse:1,crit:.10,name:'Pistol',  special:'Double Tap',      specialDesc:'Two shots, 2nd always hits'},
+  SMG:     {dmg:[3,6],   acc:.75,ammoUse:2,crit:.15,name:'SMG',     special:'Suppressing Fire', specialDesc:'All enemies take 5 dmg'},
+  RIFLE:   {dmg:[6,12],  acc:.70,ammoUse:2,crit:.20,name:'Rifle',   special:'Called Shot',     specialDesc:'Double crit, armor bypass'},
+  SHOTGUN: {dmg:[10,18], acc:.60,ammoUse:3,crit:.30,name:'Shotgun', special:'Knockback',       specialDesc:'Damage + skip turn'}
+};
+
+var MODS = {
+  suppressor:   {name:'Suppressor',   effect:'ACC+10%, wanted-1 on kill',accBonus:.10,wantedMod:-1,cost:40},
+  extended_mag: {name:'Extended Mag', effect:'ammoUse-1 (min 1)',        ammoMod:-1,              cost:35},
+  scope:        {name:'Scope',        effect:'CRIT+10%',                 critBonus:.10,           cost:45},
+  hot_barrel:   {name:'Hot Barrel',   effect:'DMG flat+3',               dmgFlat:3,               cost:50},
+  drum_feed:    {name:'Drum Feed',    effect:'Reload +15 ammo',          reloadBonus:15,          cost:30},
+  cryo_round:   {name:'Cryo Rounds',  effect:'15% Stun on hit',          stunChance:.15,          cost:45},
+  incendiary:   {name:'Incendiary',   effect:'20% Burn on hit',          burnChance:.20,          cost:40}
+};
+
+var ALL_PERKS = [
+  {id:'iron_stomach',  name:'Iron Stomach',    desc:'Healing items +15 extra HP',        tag:'HEAL+15'},
+  {id:'ghost',         name:'Ghost Protocol',  desc:'Retreat always succeeds',            tag:'GHOST'},
+  {id:'overclock',     name:'Overclock',       desc:'First shot each combat always hits', tag:'1ST HIT'},
+  {id:'adrenaline',    name:'Adrenaline',      desc:'Crits restore 5 HP',                tag:'CRIT HEAL'},
+  {id:'thick_skin',    name:'Thick Skin',      desc:'+5 permanent armor',                tag:'ARMOR+5'},
+  {id:'dead_eye',      name:'Dead Eye',        desc:'Misses deal 3 damage',              tag:'MISS DMG'},
+  {id:'scavenger',     name:'Scavenger',       desc:'60% extra CRED on kill',            tag:'CRED+'},
+  {id:'overwatch',     name:'Overwatch',       desc:'Auto-target weakest in multi',      tag:'FOCUS'},
+  {id:'nerve_block',   name:'Nerve Block',     desc:'Bleed/Burn duration -1',            tag:'DOT-1'},
+  {id:'underdog',      name:'Underdog',        desc:'+4 dmg when outnumbered',           tag:'UNDERDOG'},
+  {id:'executioner_p', name:'Executioner',     desc:'Kill restores 10 HP',               tag:'EXEC HEAL'},
+  {id:'overload',      name:'Neural Overload', desc:'Specials cost 1 less ammo',         tag:'SPEC AMMO-'},
+  {id:'fireproof',     name:'Fireproof',       desc:'Immune to Burn status',             tag:'NO BURN'},
+  {id:'counter_reflex',name:'Counter Reflex',  desc:'Counter-attacks deal +50% dmg',    tag:'COUNTER+'},
+  {id:'night_vision',  name:'Night Vision',    desc:'No accuracy penalty at night',      tag:'NIGHT OPS'},
+  {id:'combo_master',  name:'Combo Master',    desc:'Combo bonus activates at 2 hits',   tag:'COMBO+'},
+  {id:'pack_rat',      name:'Pack Rat',        desc:'Carry limit +3',                    tag:'CARRY+3'},
+  {id:'field_medic',   name:'Field Medic',     desc:'Crafting yields +1 extra item 30%', tag:'CRAFT+'}
+];
+
+// Skill tree nodes — unlocked with skill XP
+var SKILL_TREE = {
+  combat: [
+    {id:'c1', name:'Quick Draw',       lvl:1, cost:50,  desc:'First attack each combat deals +5 dmg',       effect:'quickdraw'},
+    {id:'c2', name:'Armor Piercer',    lvl:2, cost:100, desc:'20% chance to ignore enemy armor',             effect:'piercerchance'},
+    {id:'c3', name:'Execution Mastery',lvl:3, cost:150, desc:'Killing blow crits always restore 15 HP',      effect:'execmaster'},
+    {id:'c4', name:'War Machine',      lvl:4, cost:200, desc:'+10 flat dmg bonus, all weapons',              effect:'warmachine'}
+  ],
+  stealth: [
+    {id:'s1', name:'Shadow Step',      lvl:1, cost:50,  desc:'Night ambush chance reduced by 15%',           effect:'shadowstep'},
+    {id:'s2', name:'Ghost Walk',       lvl:2, cost:100, desc:'Stealth kills give no wanted increase',        effect:'ghostwalk'},
+    {id:'s3', name:'Vanish',           lvl:3, cost:150, desc:'Retreat always succeeds (same as Ghost perk)', effect:'vanish'},
+    {id:'s4', name:'Phantom Strike',   lvl:4, cost:200, desc:'First hit each combat always crits',           effect:'phantom'}
+  ],
+  tech: [
+    {id:'t1', name:'Jury Rig',         lvl:1, cost:50,  desc:'30% chance items heal +10 extra HP',          effect:'juryrig'},
+    {id:'t2', name:'Systems Hack',     lvl:2, cost:100, desc:'EMP grenades deal double damage',              effect:'hack'},
+    {id:'t3', name:'Overclock Boost',  lvl:3, cost:150, desc:'Weapon mods are 20% cheaper',                 effect:'modcheap'},
+    {id:'t4', name:'Neural Interface', lvl:4, cost:200, desc:'Companion acts twice per round',               effect:'dual_comp'}
+  ],
+  survival: [
+    {id:'sv1', name:'Triage',          lvl:1, cost:50,  desc:'Bleed and burn tick for 1 less per round',    effect:'triage'},
+    {id:'sv2', name:'Scrap Salvage',   lvl:2, cost:100, desc:'Loot chance +20% after every fight',          effect:'salvage'},
+    {id:'sv3', name:'Iron Will',       lvl:3, cost:150, desc:'Survive one killing blow at 1 HP (once/fight)',effect:'ironwill'},
+    {id:'sv4', name:'Apex Runner',     lvl:4, cost:200, desc:'+25 max HP, +5 base armor',                   effect:'apex'}
+  ]
+};
+
+var ENEMIES = {
+  rat:          {hp:20,  dmg:[2,5],   cred:10,  xp:15,  ai:'aggressive',name:'Rat',           weak:'emp'},
+  grunt:        {hp:35,  dmg:[4,8],   cred:25,  xp:30,  ai:'aggressive',name:'Grunt'},
+  cyberdog:     {hp:45,  dmg:[6,10],  cred:35,  xp:45,  ai:'berserker', name:'Cyberdog',      weak:'emp'},
+  guard:        {hp:60,  dmg:[8,12],  cred:50,  xp:60,  ai:'defensive', name:'Guard'},
+  assassin:     {hp:80,  dmg:[10,16], cred:80,  xp:90,  ai:'tactical',  name:'Assassin'},
+  boss:         {hp:200, dmg:[15,25], cred:200, xp:300, ai:'adaptive',  name:'VALE BOSS'},
+  fixer:        {hp:50,  dmg:[6,11],  cred:40,  xp:50,  ai:'tactical',  name:'Street Fixer'},
+  rail_raider:  {hp:55,  dmg:[7,12],  cred:45,  xp:55,  ai:'aggressive',name:'Rail Raider'},
+  cultist:      {hp:40,  dmg:[5,10],  cred:30,  xp:40,  ai:'aggressive',name:'Cultist'},
+  high_cultist: {hp:70,  dmg:[9,14],  cred:60,  xp:75,  ai:'adaptive',  name:'High Cultist'},
+  synd_agent:   {hp:65,  dmg:[8,13],  cred:55,  xp:65,  ai:'defensive', name:'Synd. Agent'},
+  tower_elite:  {hp:90,  dmg:[12,20], cred:90,  xp:100, ai:'adaptive',  name:'Tower Elite'},
+  warden:       {hp:120, dmg:[14,22], cred:130, xp:150, ai:'berserker', name:'WARDEN'},
+  signal_ghost: {hp:60,  dmg:[7,13],  cred:50,  xp:70,  ai:'tactical',  name:'Signal Ghost'},
+  bounty_hunter:{hp:110, dmg:[12,18], cred:120, xp:180, ai:'adaptive',  name:'BOUNTY HUNTER'},
+  rival:        {hp:85,  dmg:[9,15],  cred:0,   xp:100, ai:'tactical',  name:'VOSS (Rival)'},
+  reinforcement:{hp:30,  dmg:[4,8],   cred:15,  xp:20,  ai:'aggressive',name:'Reinforcement'}
+};
+
+var AI_DESC = {
+  aggressive:'Relentless.', berserker:'Enrages below 50%.',
+  defensive:'Heals on miss.', tactical:'20% dodge, bleeds on hit.',
+  adaptive:'Learns your crits.'
+};
+
+var WANTED_LABELS = ['CLEAN','NOTICED','FLAGGED','HUNTED','PRIORITY','LEGEND'];
+
+var ENEMY_HIT_LINES = {
+  rat:          ['Creature bites your leg.','It skitters under your guard. Teeth find flesh.'],
+  grunt:        ['Grunt headbutts you.','Wild haymaker clips your jaw.','He charges with a knife. Blade opens your arm.'],
+  cyberdog:     ['Hydraulic jaw clamps your forearm. Bone-deep.','It launches at your chest. Concrete meets skull.'],
+  guard:        ['Guard fires a three-round burst. Two land.','He flanks. Rounds catch you from the side.'],
+  assassin:     ["You don't see the blade until it's in your side.",'She ghosts out and opens your cheek.'],
+  boss:         ['The BOSS arm cannon fires. You go flying.','Augmented fists drive into your torso.'],
+  fixer:        ['Fixer draws a coil-gun. It stings.','A second shot comes from the dark.'],
+  rail_raider:  ['Raider swings rail iron. It connects.','She fires from behind a stripped carriage.'],
+  cultist:      ['Cultist moves with eerie calm. Strike is quiet.','Its aim does not waver.'],
+  high_cultist: ['Something hits you that is not a bullet.','Corrupted signal sears your implant.'],
+  synd_agent:   ['Agent fires from concealment. Professional.','Clean shot. Disciplined.'],
+  tower_elite:  ['Tower Elite deploys a micro-drone mid-advance.','Her counter connects before yours does.'],
+  warden:       ["Warden's hydraulic arm crumples your guard.",'It grabs you and slams you sideways.'],
+  signal_ghost: ['Ghost appears behind you.','Corrupted data spikes through your implant.'],
+  bounty_hunter:['Hunter leads the shot perfectly.','Flash-stun then a clean shot.'],
+  rival:        ['Voss is already inside your guard.','The rival fires twice from cover.'],
+  reinforcement:['New arrival opens fire immediately.','Reinforcement closes distance fast.']
+};
+
+var HIT_LINES = {
+  PISTOL:  ['You squeeze twice. The second finds flesh.','Controlled burst. Round punches clean through.','Pistol barks once. Center mass.'],
+  SMG:     ['You hose the target. Most of it lands.','SMG rattles. Rounds stitch across them.','Short burst. They stagger.'],
+  RIFLE:   ['Drop to one knee. Fire. Clean hit.','Rifle report echoes. Round finds its mark.','Steady breath. Lands exactly where intended.'],
+  SHOTGUN: ['Range does not matter. They go flying.','The shotgun detonates. Target hurled backward.','Close quarters. Barrel in, fire. Devastating.']
+};
+var MISS_LINES = {
+  PISTOL:  ['Shot sparks off the wall.','Round whips past its ear.','Pull left at the last second. Miss.'],
+  SMG:     ['Burst climbs. Spraying ceiling.','Recoil walks the muzzle off.','Too much trigger. Goes everywhere.'],
+  RIFLE:   ['Rush the shot. Cracks past.','Tremor in your hand. Drifts. Nothing.'],
+  SHOTGUN: ['Target ducks. Blast takes out the wall.','Fire too early. Spread not open.']
+};
+var CRIT_LINES = [
+  'NEURAL OVERRIDE — targeting spikes into red. Perfect.',
+  'CRITICAL OVERLOAD — every calculation lands at once.',
+  'TIME DILATION — world slows. You take the moment.',
+  'SYSTEM BURST — aim becomes inhuman for one second.',
+  'KILL SHOT CONFIRMED — exactly where biology stops.'
+];
+var COMBO_LINES = [
+  'COMBO x2 — Momentum building.',
+  'COMBO x3 — MOMENTUM ACTIVE — neural combat state engaged!'
+];
+var COUNTER_LINES = [
+  'You read the dodge and step into it — COUNTER-ATTACK.',
+  'Their deflection opens a gap. You take it instantly.',
+  'The counter comes before they have finished moving.'
+];
+var ENRAGE_LINES = ['Damage limiters blow out. ENRAGED — armor means nothing.','Warning lights blaze. All restraint gone.'];
+var ADAPT_LINES  = ['It recalibrates. Your crit window is narrowing.','Adapting to your attacks.'];
+var PLAYER_DEATH_LINES = [
+  'The city does not notice. Saint Vale keeps burning without you.',
+  'Your implant flatlines. The package is still out there.',
+  'The rain does not stop. You stop being relevant to it.'
+];
+var ENV_KILLS = {
+  BRIDGE:{label:'Push from the Bridge',   dmg:999,flavor:'You grab them by the collar and pitch them off the railing. The water is a long way down.'},
+  RAIL:  {label:'Detonate Rail Gas Tank', dmg:60, flavor:'You shoot the pressurized gas tank on the tunnel wall. Blue fire fills the corridor.'},
+  CHURCH:{label:'Trigger Ceiling Collapse',dmg:80,flavor:'You fire at the cracked vaulting. The ceiling lets go. Dust and stone.'},
+  TOWER: {label:'Cut Security Grid Power',dmg:50, flavor:'You jam your blade into the power conduit. Current arcs. Whatever was near it drops.'},
+  DEPTHS:{label:'Open Flood Gate',        dmg:70, flavor:'You crank the flood gate valve. The tunnel fills fast.'}
+};
+var NEWS_EVENTS = {
+  boss_dead:       'VALE BOSS UNIT DESTROYED — Security forces in disarray as flagship unit goes offline.',
+  tower_burned:    'SYNDICATE TOWER DATA CENTER FIRE — Internal cause cited. Board members unavailable.',
+  tower_broadcast: 'SYNDICATE FILES LEAKED — Anonymous broadcast dumps classified records across city network.',
+  mara_betrayed:   'UNDERSEA OPERATIVE CAPTURED — Syndicate announces detention of known fugitive operative.',
+  cult_agro:       'CATHEDRAL DISTRICT ON ALERT — Unusual activity near Cathedral.',
+  chapter2:        'RUNNER SIGHTINGS ESCALATE — Unidentified armed operative active across Sprawl zones.',
+  chapter3:        'CULT ACTIVITY SURGES — Gatherings near Cathedral. Investigation pending.',
+  warden_dead:     'DEAD RAIL ANOMALY RESOLVED — Rogue defense unit in Line 7 tunnels dismantled.',
+  voss_dead:       'RIVAL RUNNER NEUTRALIZED — Street sources confirm high-profile elimination.',
+  bounty_active:   'SYNDICATE POSTS BOUNTY — Reward offered for information on unnamed runner.'
+};
+
+// Ambient event lines — flavour text that appears while travelling
+var AMBIENT_EVENTS = {
+  SPRAWL:[
+    'A drone sweeps overhead. Its light passes over you and moves on.',
+    'Somewhere two blocks south, a gunshot. Then silence. The Sprawl absorbs it.',
+    'A kid presses a data chip into your hand and runs. You look at it. Encrypted.',
+    'Three runners you half-recognize are moving fast in the opposite direction. Not a good sign.',
+    'The rain hasn\'t stopped in four days. The gutters are running black.'
+  ],
+  MARKET:[
+    'A market stall vendor slips you an extra medkit without making eye contact.',
+    'Two Syndicate agents walk through the market. Everyone pretends not to notice.',
+    'The price board flickers. Someone is manipulating the feed.',
+    'A fight breaks out two stalls over. Ends fast. Nobody asks questions.',
+    'Someone is selling pre-Collapse tech from a blanket on the ground. You don\'t stop.'
+  ],
+  LANE:[
+    'The Red Lantern\'s music is wrong tonight. Too slow. Like a warning.',
+    'A woman at the bar catches your eye, holds it one second too long, then looks away.',
+    'The bartender slides you a drink you didn\'t order. You leave it.',
+    'Three separate people check their weapons when you walk in. Habit, maybe.',
+    'Someone has painted a sigil on the back wall of the Lantern. Cult markings. Recent.'
+  ],
+  BRIDGE:[
+    'The bridge sways more than it should. The structural reports have been suppressed for two years.',
+    'A checkpoint drone cycles past. Its camera lingers on you one extra second.',
+    'Below the bridge, an Undersea barge moves without lights.',
+    'Someone has carved names into the bridge rail. A memorial. Nobody official commissioned it.',
+    'The wind off the water carries voices. You cannot make out the words.'
+  ],
+  CHURCH:[
+    'Candles are lit in every window. They were not lit yesterday.',
+    'A monk passes you in the nave and presses two fingers to their forehead. Greeting or warning.',
+    'The organ plays one chord and stops. The echo takes a long time to die.',
+    'You can hear something beneath the floor. Rhythmic. Like breathing.',
+    'The air inside the Cathedral is ten degrees colder than outside.'
+  ],
+  DEPTHS:[
+    'The water is higher than last time. Nobody is measuring it officially anymore.',
+    'Something large moved through the flooded corridor ahead. You wait. It does not come back.',
+    'Old Undersea graffiti covers the walls: THEY WERE HERE FIRST.',
+    'A working terminal flickers on in a room that should have no power.',
+    'The silence down here has a texture. You have learned to read it.'
+  ],
+  TOWER:[
+    'Security rotation is tighter than the manifest shows. Someone updated it without filing a report.',
+    'A Syndicate analyst you pass in the corridor looks at you and immediately looks at their shoes.',
+    'The server room hum is louder than it should be. Project SAINT is running hot.',
+    'A maintenance drone breaks down in front of you. Convenient.',
+    'The Tower\'s automated defenses are all pointed inward. That is not standard configuration.'
+  ],
+  RAIL:[
+    'Something is using the old rail system. The tracks are clean. No rust.',
+    'You find a raider campsite abandoned mid-meal. The food is still warm.',
+    'The tunnel stretches ahead in both directions. You cannot see either end.',
+    'An old PA system crackles to life: \'MIND THE GAP.\' Nothing else.',
+    'The signal interference is stronger closer to the deep tunnels. Whatever is broadcasting is big.'
+  ]
+};
+
+var LORE_POOL = [
+  {id:'l1',  zone:'SPRAWL',title:'TRANSIT LOG #7',      text:'The Sprawl was not always this bad. The trains ran below ground. Now the tunnels belong to something else.'},
+  {id:'l2',  zone:'SPRAWL',title:'GRAFFITI — UNDERPASS', text:'SAINT VALE EATS ITS OWN. Below: always has.'},
+  {id:'l3',  zone:'MARKET',title:'VENDOR LEDGER',        text:'Transaction 4471: one neural key, unregistered. Do not ask again.'},
+  {id:'l4',  zone:'MARKET',title:'TORN POSTER',          text:'THE SYNDICATE KEEPS US SAFE. Below in red paint: FROM WHAT THEY CREATED.'},
+  {id:'l5',  zone:'LANE',  title:'AUDIO LOG',            text:'She was here last week. Asking about the tunnels. Left before the sweep hit. Smart.'},
+  {id:'l6',  zone:'LANE',  title:'NAPKIN NOTE',          text:'The key does not open a door. It opens a person. Do not let it open you. — M.V.'},
+  {id:'l7',  zone:'BRIDGE',title:'CHECKPOINT MANIFEST',  text:'Flagged: one neural storage device, class-7 encrypted. Carrier lost in pursuit.'},
+  {id:'l8',  zone:'BRIDGE',title:"ENGINEER'S LOG",       text:'The bridge was neutral ground. Three factions agreed. That was before the Collapse.'},
+  {id:'l9',  zone:'CHURCH',title:'CULT INSCRIPTION',     text:'What sleeps beneath the altar is not dead. We feed it memory. It gives us clarity.'},
+  {id:'l10', zone:'CHURCH',title:'TORN PRAYER CARD',     text:'Saint Vale, patron of lost signals — pray for those who carry what should not be carried.'},
+  {id:'l11', zone:'DEPTHS',title:'UNDERSEA COMMAND MEMO',text:'Mara has gone dark. The package is still in play. Do not send retrieval.'},
+  {id:'l12', zone:'DEPTHS',title:'SUBMERGED TERMINAL',   text:'The neural key was built to decode the Syndicate own architect.'},
+  {id:'l13', zone:'RAIL',  title:'DEAD RAIL LOG',        text:'Line 7 shut down in Year 3. Engineers reported anomalous signal interference. Nobody went back.'},
+  {id:'l14', zone:'RAIL',  title:'RAIDER MANIFESTO',     text:'They call us scavengers. We call ourselves survivors. There is no difference.'},
+  {id:'l15', zone:'TOWER', title:'SYNDICATE MEMO',       text:'Project SAINT is classified above board level. Disclosure is termination in all senses.'},
+  {id:'l16', zone:'TOWER', title:'EMPLOYEE TESTIMONY',   text:'I worked on the neural key for six years. I do not know what it does anymore. By design.'},
+  {id:'l17', zone:'SPRAWL',title:'GHOST RUN DEBRIEF',    text:'Runner designate unknown. Three checkpoints, zero shots fired. Syndicate is calling it a ghost.'},
+  {id:'l18', zone:'MARKET',title:"FIXER'S DEBT LEDGER",  text:'Owe: 400 CRED to Kael. Method: blood, service, or disappearance. Kael prefers the first two.'}
+];
+
+var CODEX_DEFS = [
+  {id:'cx_syndicate',trigger:'met_mara',    title:'THE SYNDICATE',  body:'Saint Vale corporate power. Built the neural key. Patient and unforgiving.'},
+  {id:'cx_undersea', trigger:'met_mara',    title:'UNDERSEA',       body:'Controls sub-city tunnels. Burned by the Syndicate three years ago. Rebuilding.'},
+  {id:'cx_mara',     trigger:'mara_q1',    title:'MARA VEY',       body:'Undersea operative. Former Syndicate analyst. The only one who tells you the truth.'},
+  {id:'cx_cult',     trigger:'cult_agro',  title:'THE CULT',       body:'Organized around a pre-Collapse AI fragment beneath the Cathedral. They may be right to revere it.'},
+  {id:'cx_key',      trigger:'package_seen',title:'THE NEURAL KEY', body:'A class-7 encrypted device. Not a key to a door. A key to a person — the Syndicate own architect.'},
+  {id:'cx_voss',     trigger:'rival_met',  title:'VOSS',           body:'Another runner. Better funded, worse morals. Running the same job for someone else.'},
+  {id:'cx_rail',     trigger:'s2_offered', title:'THE DEAD RAIL',  body:'Line 7 closed after the Collapse. Raiders, signal anomalies, and things nobody has named yet.'},
+  {id:'cx_sable',    trigger:'sable_met',  title:'SABLE',          body:'Street medic. No license. Patches runners free if they have earned the Street respect.'},
+  {id:'cx_riven',    trigger:'riven_met',  title:'RIVEN',          body:'Syndicate analyst gone freelance. Sells intel to anyone who pays. Knows too much.'},
+  {id:'cx_echo',     trigger:'echo_met',   title:'ECHO',           body:'A cult defector. Escaped with a fragment of the AI source code burned into their implant.'}
+];
+
+var ACHIEVEMENT_DEFS = [
+  {id:'first_blood',   title:'First Blood',        desc:'Win your first fight.',                   secret:false},
+  {id:'ghost_runner',  title:'Ghost Runner',        desc:'Complete Ghost Run silently.',            secret:false},
+  {id:'executioner_a', title:'Executioner',         desc:'Land 10 killing blows.',                 secret:false},
+  {id:'burn_it_down',  title:'Burn It Down',        desc:'Destroy the Syndicate Tower servers.',   secret:false},
+  {id:'loyal',         title:'Loyal',               desc:'Reach bond 50 with a companion.',       secret:false},
+  {id:'bounty_survive',title:'Most Wanted',         desc:'Reach 5-star wanted and survive.',       secret:false},
+  {id:'collector',     title:'Collector',           desc:'Find all 18 lore fragments.',            secret:false},
+  {id:'five_missions', title:'Five and Done',       desc:'Complete all 5 mission series.',         secret:false},
+  {id:'rival_ally',    title:'Strange Bedfellows',  desc:'Ally with the rival runner.',            secret:true},
+  {id:'mara_finale_a', title:'Signal Clear',        desc:'Reach Mara final conversation.',         secret:true},
+  {id:'crit_machine',  title:'Crit Machine',        desc:'Land 20 critical hits.',                 secret:false},
+  {id:'combo_king',    title:'Combo King',          desc:'Land 10 Momentum combo hits.',           secret:false},
+  {id:'env_killer',    title:'Environmental',       desc:'Use 3 environmental kills.',             secret:false},
+  {id:'counter_expert',title:'Counter Puncher',     desc:'Land 10 counter-attacks.',               secret:false},
+  {id:'true_end',      title:'True Ending',         desc:'Unlock the True Ending.',                secret:true},
+  {id:'all_npc',       title:'Network',             desc:'Meet all 3 side NPCs.',                  secret:false},
+  {id:'comp_quest_a',  title:'Bonded',              desc:'Complete a companion quest.',            secret:false},
+  {id:'master_crafter',title:'Master Crafter',      desc:'Craft 5 items.',                        secret:false},
+  {id:'prestige_one',  title:'Prestige Runner',     desc:'Complete a New Game+ run.',              secret:true},
+  {id:'skill_tree_max',title:'Maximized',           desc:'Max out any skill tree.',                secret:false}
+];
+
+var COMPANION_DEFS = {
+  wolf: {id:'wolf',name:'GHOST',emoji:'🐺',type:'Animal',maxHp:60,cost:80,
+    ability:'Pack Hunter',abilityDesc:'Attacks 8-14 dmg/round. Flanks to strip enemy armor.',
+    upgradeDesc:'Bond 50: Intercepts 1 bleed tick per combat.',
+    questZone:'RAIL',questDesc:'Track Ghost old handler — last seen in the Dead Rail.',
+    bondLines:['Ghost pads silently behind you.','Ghost growls low. Something is coming.','Ghost nudges your hand. You are bleeding again.']},
+  hawk: {id:'hawk',name:'ORACLE',emoji:'🦅',type:'Surv. Bird',maxHp:40,cost:60,
+    ability:'Recon Sweep',abilityDesc:'Reveals enemy HP/AI before combat. 20% chance enemy skips turn.',
+    upgradeDesc:'Bond 50: Auto-finds lore fragments each zone.',
+    questZone:'TOWER',questDesc:"Investigate the signal jamming Oracle's recon in the Tower.",
+    bondLines:['Oracle circles overhead. Too many joints in those wings.','Oracle drops a data chip at your feet.','Oracle is watching something you cannot see.']},
+  rat: {id:'rat',name:'SCRATCH',emoji:'🐀',type:'Mutant Rat',maxHp:30,cost:30,
+    ability:'Scavenger',abilityDesc:'Finds 5-15 CRED per zone. Bites for 5 dmg/round.',
+    upgradeDesc:'Bond 50: Can pick simple locks — skip one combat per zone.',
+    questZone:'MARKET',questDesc:'Scratch found a buried signal in the Market black market node.',
+    bondLines:['Scratch climbs your jacket and settles in your collar.','Scratch has found something.','Scratch is gnawing on something that used to be important.']},
+  cyborg: {id:'cyborg',name:'AXIOM',emoji:'🤖',type:'Combat Cyborg',maxHp:100,cost:150,
+    ability:'Tactical Override',abilityDesc:'Fires 12-20 dmg/round. Generates shields. Immune to EMP.',
+    upgradeDesc:'Bond 50: Repairs your armor +5 between combats.',
+    questZone:'DEPTHS',questDesc:'AXIOM has a corrupted memory core from before the Collapse.',
+    bondLines:['AXIOM runs a diagnostic. You failed three threat assessments.','AXIOM: Mission success probability +23% since integration.','AXIOM catches you before you fall. Does not comment.']},
+  ghost_cat: {id:'ghost_cat',name:'NULL',emoji:'🐈',type:'Phase Cat',maxHp:45,cost:100,
+    ability:'Phase Shift',abilityDesc:'Reduces incoming hits by 1/round. Neural spike for 6-10 dmg.',
+    upgradeDesc:'Bond 50: 25% chance to Stun on hit.',
+    questZone:'CHURCH',questDesc:"NULL's signal traces back to something beneath the Cathedral.",
+    bondLines:['NULL is there and then it is not.','NULL phases through the wall and back.','NULL sits on your chest. Cannot feel its weight.']}
+};
+
+// ═══ UTILITIES ════════════════════════════════════════════════════════════════
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rnd(min,max) { return Math.floor(Math.random()*(max-min+1))+min; }
+function hasPerk(id) { return G.perks.indexOf(id) !== -1; }
+function hasSkillNode(id) {
+  var nodes = G.skillNodes || [];
+  return nodes.indexOf(id) !== -1;
+}
+function clamp(v,lo,hi) { return Math.max(lo,Math.min(hi,v)); }
+function carryWeight() {
+  var w = 0;
+  G.inv.forEach(function(id) { w += (ITEM_WEIGHTS[id] || 1); });
+  return w;
+}
+function maxCarry() { return 10 + (hasPerk('pack_rat') ? 3 : 0); }
+
+// ═══ LOG / TOAST / CHOICES ════════════════════════════════════════════════════
+function log(t,type) {
+  var d=document.createElement('div');
+  d.className='msg'+(type?' '+type:'');
+  d.innerHTML=t;
+  var el=document.getElementById('log');
+  el.appendChild(d);
+  el.scrollTop=999999;
+}
+function logDiv(l) { log(l?'-- '+l+' --':'-- -- --','divider'); }
+function toast(msg,dur) {
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},dur||2200);
+}
+function choices(arr) {
+  var c=document.getElementById('choices');
+  c.innerHTML='';
+  arr.forEach(function(a){
+    var b=document.createElement('button');
+    b.className='choice'+(a[2]?' '+a[2]:'');
+    b.innerHTML=a[0]; b.onclick=a[1];
+    c.appendChild(b);
+  });
+}
+function togglePanel(id) {
+  var p=document.getElementById(id);
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+
+// ═══ DAY / NIGHT ══════════════════════════════════════════════════════════════
+function advanceTurn() {
+  G.turn++;
+  var wasNight=G.isNight;
+  G.isNight=(G.turn%10)>=5;
+  var banner=document.getElementById('time-banner');
+  var label=document.getElementById('time-label');
+  document.getElementById('time-turn').textContent='Turn '+G.turn;
+  document.getElementById('eco-time').textContent=G.isNight?'NIGHT':'DAY';
+  if(G.isNight){
+    banner.className='night'; label.textContent='NIGHT — Market closed. Patrols doubled.';
+    if(!wasNight) log('// NIGHT FALLS — Ambush risk increased //','dim');
+  } else {
+    banner.className='day'; label.textContent='DAY — Market open. Patrols active.';
+    if(wasNight) log('// DAWN — Night patrol clears //','dim');
+  }
+  rollAmbientEvent();
+}
+
+// ═══ AMBIENT EVENTS ═══════════════════════════════════════════════════════════
+function rollAmbientEvent() {
+  var lines = AMBIENT_EVENTS[G.location];
+  if (!lines || Math.random() > 0.6) return;
+  log(pick(lines), 'ambient');
+  // Small random bonuses from ambient events
+  var r = Math.random();
+  if (r < 0.1) { G.cred += 5; log('(You find 5 CRED on the ground.)', 'dim'); }
+  else if (r < 0.15) { G.status.bleed = Math.max(0, G.status.bleed - 1); log('(A moment of stillness lets your wound close slightly.)', 'dim'); }
+  // Also award stealth/survival XP for moving around
+  gainSkillXP('stealth', 2);
+  gainSkillXP('survival', 1);
+}
+
+// ═══ NEWS FEED ════════════════════════════════════════════════════════════════
+function broadcastNews(id) {
+  if (G.newsLog.indexOf(id) !== -1) return;
+  G.newsLog.push(id);
+  var headline = NEWS_EVENTS[id];
+  if (!headline) return;
+  log('// CITY FEED: '+headline,'news');
+  document.getElementById('news-text').textContent=headline.substring(0,90)+'...';
+  var el=document.getElementById('news-entries');
+  if (el.querySelector('span')) el.innerHTML='';
+  var div=document.createElement('div'); div.className='news-entry';
+  div.innerHTML='<div class="news-headline">// BREAKING //</div><div class="news-body">'+headline+'</div>';
+  el.prepend(div);
+}
+
+// ═══ RELATIONSHIP WEB ═════════════════════════════════════════════════════════
+function updateRel(id, delta) {
+  if (!G.relationships[id]) return;
+  G.relationships[id].score = clamp(G.relationships[id].score+delta,-100,100);
+}
+function getRelStatus(s) {
+  if (s>=60) return 'ALLY'; if (s>=20) return 'FRIENDLY';
+  if (s<=-60) return 'HOSTILE'; if (s<=-20) return 'UNFRIENDLY';
+  return 'NEUTRAL';
+}
+function renderRelWeb() {
+  var grid=document.getElementById('rel-web'); grid.innerHTML='';
+  var chars=[
+    {key:'mara',label:'Mara Vey',desc:'Undersea operative'},
+    {key:'voss',label:'Voss',desc:'Rival runner'},
+    {key:'kael',label:'Kael',desc:'Street enforcer'},
+    {key:'sable',label:'Sable',desc:'Street medic'},
+    {key:'riven',label:'Riven',desc:'Synd. analyst'},
+    {key:'echo',label:'Echo',desc:'Cult defector'}
+  ];
+  chars.forEach(function(c){
+    var rel=G.relationships[c.key]||{score:0};
+    var s=rel.score; var pct=Math.abs(s);
+    var cls=s>0?'pos':s<0?'neg':'neutral';
+    var color=s>0?'var(--good)':s<0?'var(--bad)':'var(--dim)';
+    var div=document.createElement('div'); div.className='rel-card';
+    div.innerHTML='<div class="rel-name">'+c.label+' <span style="color:var(--dim);font-size:9px">['+c.desc+']</span></div>'+
+      '<div class="rel-bar-wrap"><div class="rel-bar"><div class="rel-bar-fill '+cls+'" style="width:'+pct+'%"></div></div>'+
+      '<div class="rel-score" style="color:'+color+'">'+(s>=0?'+':'')+s+'</div></div>'+
+      '<div class="rel-status">'+getRelStatus(s)+'</div>';
+    grid.appendChild(div);
+  });
+}
+
+// ═══ COMBO SYSTEM ═════════════════════════════════════════════════════════════
+function hitCombo() {
+  G.combo=Math.min(3,G.combo+1);
+  updateComboBar();
+  var thresh=hasPerk('combo_master')?2:3;
+  if(G.combo>=thresh){G.stats.comboHits++;log(pick(COMBO_LINES),'combo');if(G.stats.comboHits>=10)unlockAchievement('combo_king');return true;}
+  return false;
+}
+function resetCombo(){G.combo=0;updateComboBar();}
+function updateComboBar(){
+  var bar=document.getElementById('combo-bar');
+  var bonus=document.getElementById('combo-bonus');
+  var thresh=hasPerk('combo_master')?2:3;
+  bar.className=G.inCombat?'show':'';
+  for(var i=1;i<=3;i++) document.getElementById('cp'+i).className='combo-pip'+(i<=G.combo?' filled':'');
+  bonus.className=G.combo>=thresh?'show':'';
+}
+function getComboMult(){return G.combo>=(hasPerk('combo_master')?2:3)?1.3:1.0;}
+
+// ═══ SKILL XP SYSTEM ═════════════════════════════════════════════════════════
+function gainSkillXP(skill, amount) {
+  if (!G.skillXP) G.skillXP = {combat:0,stealth:0,tech:0,survival:0};
+  G.skillXP[skill] = (G.skillXP[skill]||0) + amount;
+  var needed = 50 + (G.skillLvl[skill]||0) * 25;
+  if (G.skillXP[skill] >= needed) {
+    G.skillXP[skill] -= needed;
+    G.skillLvl[skill] = (G.skillLvl[skill]||0) + 1;
+    G.skills[skill] = G.skillLvl[skill];
+    log('SKILL XP: ' + skill.toUpperCase() + ' leveled up to ' + G.skills[skill] + '!', 'perk');
+    toast('SKILL UP: ' + skill.toUpperCase() + ' -> ' + G.skills[skill], 2000);
+    if (G.skillLvl[skill] >= 4) unlockAchievement('skill_tree_max');
+  }
+}
+
+// ═══ SKILL TREE PANEL ════════════════════════════════════════════════════════
+function openSkillTree(skill) {
+  if (!G.skillNodes) G.skillNodes = [];
+  document.getElementById('skilltree-title').textContent = '// ' + skill.toUpperCase() + ' SKILL TREE';
+  var nodes = SKILL_TREE[skill] || [];
+  var container = document.getElementById('skilltree-nodes');
+  container.innerHTML = '';
+  var currentLvl = G.skillLvl[skill] || 0;
+  var currentXP = G.skillXP[skill] || 0;
+  var needed = 50 + currentLvl * 25;
+  var info = document.createElement('div');
+  info.style.cssText = 'font-size:10px;color:var(--dim);margin-bottom:8px;padding:6px;background:var(--panel2);border-radius:6px;';
+  info.textContent = skill.toUpperCase() + ' — Level ' + currentLvl + ' · Skill XP: ' + currentXP + '/' + needed + ' to next level';
+  container.appendChild(info);
+  nodes.forEach(function(node) {
+    var unlocked = G.skillNodes.indexOf(node.id) !== -1;
+    var canAfford = G.cred >= node.cost;
+    var lvlMet = (G.skillLvl[skill] || 0) >= node.lvl;
+    var div = document.createElement('div');
+    div.className = 'skill-tree-node' + (unlocked ? ' maxed' : lvlMet ? ' unlocked' : '');
+    div.innerHTML = '<div class="stn-name">' + (unlocked ? '✔ ' : '') + node.name + '</div>' +
+      '<div class="stn-desc">' + node.desc + '</div>' +
+      '<div class="stn-cost">' + (unlocked ? 'INSTALLED' : 'Cost: ' + node.cost + ' CRED · Requires ' + skill + ' Lv.' + node.lvl) + '</div>';
+    if (!unlocked && lvlMet) {
+      div.style.cursor = 'pointer';
+      div.onclick = (function(n, sk) { return function() { buySkillNode(n, sk); }; })(node, skill);
+    }
+    container.appendChild(div);
+  });
+  document.getElementById('skilltreepanel').style.display = 'block';
+}
+function buySkillNode(node, skill) {
+  if (!G.skillNodes) G.skillNodes = [];
+  if (G.skillNodes.indexOf(node.id) !== -1) { log('Already installed.', 'dim'); return; }
+  if ((G.skillLvl[skill] || 0) < node.lvl) { log('Skill level too low.', 'danger'); return; }
+  if (G.cred < node.cost) { log('Insufficient CRED.', 'danger'); return; }
+  G.cred -= node.cost;
+  G.skillNodes.push(node.id);
+  log('SKILL NODE UNLOCKED: ' + node.name + ' — ' + node.desc, 'perk');
+  // Apply permanent effects
+  if (node.effect === 'apex') { G.maxHp += 25; G.hp = Math.min(G.hp + 25, G.maxHp); G.armor += 5; }
+  if (node.effect === 'ironwill') { G.status.ironwill = true; }
+  toast('UNLOCKED: ' + node.name, 2000);
+  update();
+  openSkillTree(skill);
+}
+
+// ═══ CRAFTING SYSTEM ══════════════════════════════════════════════════════════
+function renderCraftPanel() {
+  var container = document.getElementById('craft-recipes');
+  container.innerHTML = '';
+  RECIPES.forEach(function(recipe) {
+    var canCraft = recipe.needs.every(function(need) {
+      var count = G.inv.filter(function(id) { return id === need; }).length;
+      var reqCount = recipe.needs.filter(function(n) { return n === need; }).length;
+      return count >= reqCount;
+    });
+    var skillOk = !recipe.skillReq || (G.skillLvl[recipe.skillReq.skill] || 0) >= recipe.skillReq.lvl;
+    var div = document.createElement('div');
+    div.className = 'craft-recipe';
+    var needsText = [];
+    var counts = {};
+    recipe.needs.forEach(function(n) { counts[n] = (counts[n] || 0) + 1; });
+    Object.keys(counts).forEach(function(k) {
+      var have = G.inv.filter(function(id) { return id === k; }).length;
+      needsText.push((ITEMS[k] ? ITEMS[k].name : k) + ' x' + counts[k] + ' (have ' + have + ')');
+    });
+    var skillText = recipe.skillReq ? ' · Requires ' + recipe.skillReq.skill + ' Lv.' + recipe.skillReq.lvl : '';
+    div.innerHTML = '<div class="craft-name">' + recipe.name + '</div>' +
+      '<div class="craft-needs">Needs: ' + needsText.join(', ') + skillText + '</div>' +
+      '<div class="craft-result">Result: ' + (ITEMS[recipe.result] ? ITEMS[recipe.result].name : recipe.result) + ' — ' + recipe.desc + '</div>';
+    if (canCraft && skillOk) {
+      var btn = document.createElement('button');
+      btn.className = 'choice craft-btn';
+      btn.style.cssText = 'margin-top:5px;padding:6px;font-size:11px;';
+      btn.textContent = 'CRAFT';
+      btn.onclick = (function(r) { return function() { craftItem(r); }; })(recipe);
+      div.appendChild(btn);
+    }
+    container.appendChild(div);
+  });
+}
+function craftItem(recipe) {
+  // Check ingredients
+  var canCraft = recipe.needs.every(function(need) {
+    return G.inv.filter(function(id){return id===need;}).length >=
+           recipe.needs.filter(function(n){return n===need;}).length;
+  });
+  var skillOk = !recipe.skillReq || (G.skillLvl[recipe.skillReq.skill]||0) >= recipe.skillReq.lvl;
+  if (!canCraft) { log('Missing ingredients.', 'danger'); return; }
+  if (!skillOk) { log('Skill level too low.', 'danger'); return; }
+  if (carryWeight() + (ITEM_WEIGHTS[recipe.result]||1) > maxCarry()) { log('Carry limit reached. Drop something first.', 'danger'); return; }
+  // Remove ingredients
+  var counts = {};
+  recipe.needs.forEach(function(n) { counts[n]=(counts[n]||0)+1; });
+  Object.keys(counts).forEach(function(k) {
+    var toRemove = counts[k];
+    for (var i = G.inv.length-1; i >= 0 && toRemove > 0; i--) {
+      if (G.inv[i] === k) { G.inv.splice(i,1); toRemove--; }
+    }
+  });
+  G.inv.push(recipe.result);
+  G.stats.crafted++;
+  log('CRAFTED: ' + (ITEMS[recipe.result]?ITEMS[recipe.result].name:recipe.result), 'craft');
+  // Field Medic perk: 30% chance extra item
+  if (hasPerk('field_medic') && Math.random() < 0.3) {
+    G.inv.push(recipe.result);
+    log('Field Medic: crafted an extra one.', 'craft');
+  }
+  // Gain tech skill XP
+  gainSkillXP('tech', 10);
+  if (G.stats.crafted >= 5) unlockAchievement('master_crafter');
+  update();
+  renderCraftPanel();
+}
+
+// ═══ ACHIEVEMENTS ═════════════════════════════════════════════════════════════
+function unlockAchievement(id) {
+  if (G.achievements.indexOf(id) !== -1) return;
+  G.achievements.push(id);
+  var def = null;
+  for (var i=0;i<ACHIEVEMENT_DEFS.length;i++) { if(ACHIEVEMENT_DEFS[i].id===id){def=ACHIEVEMENT_DEFS[i];break;} }
+  if (!def) return;
+  var fl = document.getElementById('achievement-flash');
+  fl.textContent = 'ACH: '+def.title; fl.classList.add('show');
+  setTimeout(function(){fl.classList.remove('show');},3500);
+  log('ACHIEVEMENT: '+def.title+' — '+def.desc,'achieve');
+  update();
+}
+function renderAchievements() {
+  var grid=document.getElementById('achieve-grid'); grid.innerHTML='';
+  ACHIEVEMENT_DEFS.forEach(function(def){
+    var el=document.createElement('div'); var unlocked=G.achievements.indexOf(def.id)!==-1;
+    el.className='achieve-badge'+(unlocked?'':' locked');
+    el.textContent=(unlocked?'OK: ':'??: ')+(def.secret&&!unlocked?'???':def.title);
+    if(unlocked)el.title=def.desc;
+    grid.appendChild(el);
+  });
+}
+
+// ═══ CODEX ════════════════════════════════════════════════════════════════════
+function tryUnlockCodex() {
+  CODEX_DEFS.forEach(function(cx){if(G.codex.indexOf(cx.id)===-1&&G.flags[cx.trigger])G.codex.push(cx.id);});
+  renderCodex();
+}
+function renderCodex() {
+  var el=document.getElementById('codex-entries'); el.innerHTML='';
+  if(!G.codex.length){el.innerHTML='<span style="color:var(--dim);font-size:11px">No entries yet.</span>';return;}
+  G.codex.forEach(function(id){
+    var cx=null; for(var i=0;i<CODEX_DEFS.length;i++){if(CODEX_DEFS[i].id===id){cx=CODEX_DEFS[i];break;}}
+    if(!cx)return;
+    var div=document.createElement('div'); div.className='codex-entry';
+    div.innerHTML='<div class="codex-title">// '+cx.title+'</div><div class="codex-body">'+cx.body+'</div>';
+    el.appendChild(div);
+  });
+}
+
+// ═══ ECONOMY ══════════════════════════════════════════════════════════════════
+function recalcEconomy() {
+  var mult=1, state='NORMAL';
+  if(G.isNight){mult*=1.15;state='NIGHT (markup)';}
+  if(G.factions.SYNDICATE<-30){mult*=1.3;state='HOSTILE (prices up)';}
+  else if(G.factions.UNDERSEA>30){mult*=0.8;state='UNDERSEA DEAL';}
+  if(G.wanted>=4){mult*=1.2;state='HOT (bounty markup)';}
+  // Mod cheap skill node
+  var modMult = hasSkillNode('t3') ? 0.8 : 1;
+  G.economy.medkit=Math.round(10*mult); G.economy.stim=Math.round(25*mult);
+  G.economy.nanopatch=Math.round(35*mult); G.economy.emp=Math.round(20*mult);
+  G.economy.smg=Math.round(30*mult); G.economy.rifle=Math.round(50*mult);
+  G.economy.shotgun=Math.round(60*mult);
+  document.getElementById('eco-medkit').textContent=G.economy.medkit;
+  document.getElementById('eco-stim').textContent=G.economy.stim;
+  document.getElementById('eco-smg').textContent=G.economy.smg;
+  document.getElementById('eco-state').textContent=state;
+}
+
+// ═══ COMPANION SYSTEM ═════════════════════════════════════════════════════════
+function offerCompanion() {
+  if(G.flags.comp_offered)return; G.flags.comp_offered=true;
+  log('// COMPANION SELECTION //','comp');
+  log('A contact puts you in touch with something that could help.','comp');
+  var opts=Object.keys(COMPANION_DEFS).map(function(k){
+    var cd=COMPANION_DEFS[k];
+    return [cd.emoji+' '+cd.name+' ['+cd.type+'] ('+cd.cost+' CRED)',
+            (function(cid){return function(){recruitCompanion(cid);};})(k),'mbtn'];
+  });
+  opts.push(['Not now',function(){intro();}]);
+  choices(opts);
+}
+function recruitCompanion(id) {
+  var def=COMPANION_DEFS[id];
+  if(G.cred<def.cost){log('Insufficient CRED.','danger');return;}
+  G.cred-=def.cost;
+  G.companion={id:def.id,name:def.name,emoji:def.emoji,type:def.type,
+    maxHp:def.maxHp,hp:def.maxHp,bond:0,upgradeDone:false,questDone:false,
+    ability:def.ability,abilityDesc:def.abilityDesc,upgradeDesc:def.upgradeDesc,
+    questZone:def.questZone,questDesc:def.questDesc,bondLines:def.bondLines};
+  log(def.emoji+' '+def.name+' joins your run.','comp');
+  log(pick(def.bondLines),'comp');
+  update(); intro();
+}
+function companionAction(enemies, targetIdx) {
+  if(!G.companion||G.companion.hp<=0)return 0;
+  var comp=G.companion; var dmg=0;
+  var actTwice = hasSkillNode('t4'); // Neural Interface
+  var doAction = function() {
+    if(comp.id==='wolf'){dmg=rnd(8,14);log(comp.emoji+' '+comp.name+' flanks for '+dmg+' dmg.','comp');if(enemies[targetIdx]&&!enemies[targetIdx].dead)enemies[targetIdx]._armorStripped=true;}
+    else if(comp.id==='hawk'){if(Math.random()<0.2&&enemies[targetIdx]&&!enemies[targetIdx].dead){if(!enemies[targetIdx].statusEffects)enemies[targetIdx].statusEffects={};enemies[targetIdx].statusEffects.stun=1;log(comp.emoji+' '+comp.name+' dives — enemy STUNNED.','comp');}else log(comp.emoji+' recons field.','comp');}
+    else if(comp.id==='rat'){dmg=5;var b=rnd(5,15);G.cred+=b;log(comp.emoji+' '+comp.name+' bites for 5 dmg. Scavenges +'+b+' CRED.','comp');gainSkillXP('survival',3);}
+    else if(comp.id==='cyborg'){dmg=rnd(12,20);log(comp.emoji+' '+comp.name+' fires for '+dmg+' dmg.','comp');if(Math.random()<0.3){G.status.shield=1;log(comp.emoji+' AXIOM generates shield.','comp');}}
+    else if(comp.id==='ghost_cat'){dmg=rnd(6,10);log(comp.emoji+' '+comp.name+' neural spike for '+dmg+' dmg.','comp');if(comp.upgradeDone&&Math.random()<0.25&&enemies[targetIdx]&&!enemies[targetIdx].dead){if(!enemies[targetIdx].statusEffects)enemies[targetIdx].statusEffects={};enemies[targetIdx].statusEffects.stun=1;log(comp.emoji+' NULL stuns.','comp');}}
+  };
+  doAction();
+  if(actTwice){log(comp.emoji+' Neural Interface: acts again!','comp');doAction();}
+  comp.bond=Math.min(100,comp.bond+2);
+  if(comp.bond>=50&&!comp.upgradeDone){comp.upgradeDone=true;log('BOND 50 — '+comp.name+' upgrade: '+comp.upgradeDesc,'comp');unlockAchievement('loyal');}
+  G.stats.companionKills++;
+  gainSkillXP('combat',2);
+  return dmg;
+}
+function companionTakeDamage(dmg){if(!G.companion||G.companion.hp<=0)return;G.companion.hp=Math.max(0,G.companion.hp-dmg);if(G.companion.hp<=0)log(G.companion.emoji+' '+G.companion.name+' goes down.','danger');updateCompBadge();}
+function updateCompBadge() {
+  var badge=document.getElementById('companion-badge');
+  if(!G.companion){badge.className='';return;}
+  badge.className='show';
+  document.getElementById('comp-icon').textContent=G.companion.emoji;
+  document.getElementById('comp-name').textContent=G.companion.name+' ['+G.companion.type+'] BOND:'+G.companion.bond;
+  var pct=Math.max(0,G.companion.hp/G.companion.maxHp)*100;
+  document.getElementById('comp-hp-fill').style.width=pct+'%';
+  var moods=[];
+  if(G.flags.mara_betrayed)moods.push('does not look at you the same since you sold Mara.');
+  if(G.flags.rival_allied)moods.push('seems calmer since you dealt with Voss.');
+  if(G.chapter>=3)moods.push('moves differently in the Cathedral district.');
+  if(G.isNight)moods.push('sticks closer at night.');
+  if(G.companion.bond>=50)moods.push('trusts you now.');
+  document.getElementById('comp-mood').textContent=G.companion.name+' is '+(moods.length?pick(moods):'watching.');
+}
+function renderCompPanel() {
+  var cards=document.getElementById('comp-cards');
+  document.getElementById('comp-count').textContent=G.companion?'1 active':'none';
+  cards.innerHTML='';
+  if(G.companion){
+    var pct=Math.max(0,G.companion.hp/G.companion.maxHp)*100;
+    var div=document.createElement('div'); div.className='comp-card active-comp';
+    div.innerHTML='<div class="comp-card-header"><div class="comp-emoji">'+G.companion.emoji+'</div>'+
+      '<div><div class="comp-card-name">'+G.companion.name+'</div>'+
+      '<div class="comp-card-sub">'+G.companion.type+' · BOND: '+G.companion.bond+'/100</div></div></div>'+
+      '<div class="comp-card-hp-bar"><div class="comp-card-hp-fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="comp-abilities"><span>ABILITY:</span> '+G.companion.abilityDesc+'<br>'+
+      '<span>UPGRADE (Bond 50):</span> '+G.companion.upgradeDesc+'<br>'+
+      '<span style="color:var(--purple)">QUEST:</span> '+G.companion.questDesc+'</div>';
+    cards.appendChild(div);
+  }
+  Object.keys(COMPANION_DEFS).forEach(function(k){
+    var cd=COMPANION_DEFS[k];
+    if(G.companion&&cd.id===G.companion.id)return;
+    var div=document.createElement('div'); div.className='comp-card';
+    div.innerHTML='<div class="comp-card-header"><div class="comp-emoji">'+cd.emoji+'</div>'+
+      '<div><div class="comp-card-name">'+cd.name+' <span style="color:var(--dim);font-size:9px">['+cd.type+']</span></div>'+
+      '<div class="comp-card-sub">'+cd.cost+' CRED · Quest: '+cd.questDesc+'</div></div></div>'+
+      '<div class="comp-abilities"><span>ABILITY:</span> '+cd.abilityDesc+'</div>';
+    div.onclick=(function(cid){return function(){if(!G.companion)recruitCompanion(cid);else log('Dismiss current companion first.','dim');};})(k);
+    cards.appendChild(div);
+  });
+}
+function checkCompanionQuest(zone) {
+  if(!G.companion||G.companion.questDone||G.companion.bond<30)return;
+  if(G.companion.questZone!==zone)return;
+  log('// COMPANION QUEST: '+G.companion.name+' //','comp');
+  var id=G.companion.id;
+  if(id==='wolf'){
+    log('Ghost freezes at the Dead Rail entrance. Something is here from its past.','comp');
+    choices([['Follow Ghost into the tunnels',function(){fight(['rail_raider','rail_raider']);G.companion.questDone=true;G.companion.bond=Math.min(100,G.companion.bond+20);log('Ghost leads you to a collapsed chamber — the collar and tags of its previous handler. It sits with them. You do not rush it.','comp');unlockAchievement('comp_quest_a');},'mbtn'],['Not now',function(){intro();}]]);
+  } else if(id==='hawk'){
+    log("Oracle recon feed goes haywire in the Tower. A familiar signal — it was built by Syndicate hands.",'comp');
+    choices([['Investigate the signal',function(){if(!G.flags.s5_offered){log('Need Tower mission access first.','dim');return;}G.companion.questDone=true;G.companion.bond=Math.min(100,G.companion.bond+20);log('The signal was a backup of Oracle original firmware. It processes this. Something settles in it.','comp');unlockAchievement('comp_quest_a');intro();},'mbtn'],['Not now',function(){intro();}]]);
+  } else if(id==='rat'){
+    log('Scratch is frantic. It has found a buried Undersea dead drop in the Market — still active.','comp');
+    choices([['Let Scratch trace it',function(){G.cred+=100;if(G.lore.indexOf('l3')===-1)G.lore.push('l3');G.companion.questDone=true;G.companion.bond=Math.min(100,G.companion.bond+20);log('Scratch pulls out 100 CRED and an old ledger. Scratch eats one of the receipts. You let it.','comp');unlockAchievement('comp_quest_a');update();intro();},'mbtn'],['Leave it',function(){intro();}]]);
+  } else if(id==='cyborg'){
+    log('AXIOM requests a halt. Corrupted memory sector. Source traces to this facility.','comp');
+    choices([['Help AXIOM access the memory core',function(){if(G.skills.tech<2){log('Tech skill too low.','danger');return;}G.companion.questDone=true;G.companion.bond=Math.min(100,G.companion.bond+20);G.skills.combat++;G.skillLvl.combat++;log('The memory core opens. AXIOM sees what it was — an Undersea unit captured and repurposed. It stays still a long time. Then: I choose this mission.','comp');log('+1 Combat skill from AXIOM integration.','good');unlockAchievement('comp_quest_a');update();intro();},'mbtn'],['Leave it',function(){intro();}]]);
+  } else if(id==='ghost_cat'){
+    log('NULL stops dead at the Cathedral threshold. Its phase-shift flickers.','comp');
+    choices([['Follow NULL trace',function(){fight(['cultist','cultist']);G.companion.questDone=true;G.companion.bond=Math.min(100,G.companion.bond+20);log('NULL finds its origin fragment beneath the Cathedral. It absorbs it silently. Its phase-shift stabilizes. Something was restored.','comp');unlockAchievement('comp_quest_a');},'mbtn'],['Not now',function(){intro();}]]);
+  }
+}
+
+// ═══ THREE NPCs ═══════════════════════════════════════════════════════════════
+function sableEncounter() {
+  if(G.flags.sable_quest_done)return;
+  if(!G.flags.sable_met&&G.factions.STREET>=10){
+    G.flags.sable_met=true; tryUnlockCodex(); updateRel('sable',20);
+    log('// SABLE — STREET MEDIC //','npc');
+    log("A woman in a patched coat steps into your path. Street faction mark on her collar.",'npc');
+    log("SABLE: You are bleeding through your jacket. We can skip the part where you pretend you do not need help.",'npc');
+    choices([
+      ['Accept treatment',function(){G.hp=G.maxHp;if(G.companion&&G.companion.hp<G.companion.maxHp)G.companion.hp=G.companion.maxHp;log('Sable patches you up. No charge. No questions.','good');log('SABLE: Street looks after its own.','npc');G.flags.sable_healed=true;updateRel('sable',10);adjustFaction('STREET',5);update();sableQuest();},'gbtn'],
+      ['Decline',function(){log("Sable shrugs. Your funeral. Literally.",'dim');intro();}]
+    ]);
+  } else if(G.flags.sable_met&&!G.flags.sable_quest&&G.factions.STREET>=20){
+    sableQuest();
+  } else if(G.flags.sable_met&&G.factions.STREET>=15){
+    log('// SABLE //','npc'); log("SABLE: Looking rough. Come here.",'npc');
+    choices([
+      ['Let her patch you up (free)',function(){var h=Math.min(G.maxHp,G.hp+40)-G.hp;G.hp=Math.min(G.maxHp,G.hp+40);log('Sable. +'+h+' HP.','good');adjustFaction('STREET',2);update();intro();},'gbtn'],
+      ['Not now',function(){intro();}]
+    ]);
+  }
+}
+function sableQuest() {
+  if(G.flags.sable_quest)return; G.flags.sable_quest=true;
+  addMission('sable_job',"SABLE'S RUN",'Get medical supplies from a Syndicate cache at the Bridge checkpoint.','BRIDGE');
+  log("// SABLE'S RUN //",'npc');
+  log("SABLE: Syndicate cache at the Bridge. They rotate guard at night. Go during the day if you can.",'npc');
+  choices([
+    ["Get the supplies from the Bridge",function(){
+      if(G.isNight)log('Night shift is heavier.','warn');
+      fight(G.isNight?['guard','guard']:['guard']);
+      G.flags.sable_quest_done=true;
+      G.inv.push('sable_kit');
+      completeMission('sable_job','+Sable kit (heals 50 HP)');
+      adjustFaction('STREET',10); G.cred+=75; updateRel('sable',20);
+      log("SABLE: You actually did it. You are one of us now.",'npc');
+      checkAllNPCMet(); update(); intro();
+    },'mbtn'],
+    ['Later',function(){intro();}]
+  ]);
+}
+function rivenEncounter() {
+  if(G.flags.riven_met||!G.flags.s5_offered)return;
+  G.flags.riven_met=true; tryUnlockCodex(); updateRel('riven',-10);
+  log('// RIVEN — SYNDICATE ANALYST //','npc');
+  log("A thin man in a Syndicate-adjacent suit. He looks at you like an equation he has almost solved.",'npc');
+  log("RIVEN: I know what floor you are looking for. I worked on Project SAINT for four years. I would like to help — for a price.",'npc');
+  choices([
+    ['Buy his intel (150 CRED)',function(){
+      if(G.cred>=150){G.cred-=150;G.flags.riven_intel=true;
+      log("RIVEN: Server core is floor 40. SAINT is not just data. It is a person. The architect is still running.",'npc');
+      log("Riven intel acquired — Tower approach upgraded.",'good');
+      updateRel('riven',20);adjustFaction('SYNDICATE',-5);checkAllNPCMet();update();intro();}
+      else log('Insufficient CRED.','danger');
+    },'wbtn'],
+    ['Report him to Syndicate (+50 CRED)',function(){G.cred+=50;adjustFaction('SYNDICATE',15);updateRel('riven',-40);log('Riven is detained within the hour.','dim');update();intro();},'dbtn'],
+    ['Leave',function(){intro();}]
+  ]);
+}
+function echoEncounter() {
+  if(G.flags.echo_allied)return;
+  if(!G.flags.echo_met&&G.chapter>=3&&G.flags.cult_agro){
+    G.flags.echo_met=true; tryUnlockCodex(); updateRel('echo',10);
+    log('// ECHO — CULT DEFECTOR //','npc');
+    log("Someone drops from the Cathedral side passage. Burn scars on both forearms in ritual patterns.",'npc');
+    log("ECHO: You are the runner. The Cult will activate the AI core within 48 hours unless something stops them.",'npc');
+    choices([
+      ['Listen to what Echo knows',function(){
+        log("ECHO: The AI core is a mind. The Cult fed it their fears and faith for years. Whatever wakes up will have all of that inside it. The key is the only way to control the boot sequence.",'npc');
+        G.flags.echo_lore_shared=true; updateRel('echo',20); adjustFaction('CULT',-10);
+        if(G.lore.indexOf('l9')===-1)G.lore.push('l9');
+        choices([['Ask Echo to help',function(){echoAlly();},'mbtn'],['Thank them and leave',function(){intro();}]]);
+      },'mbtn'],
+      ['Not interested',function(){intro();}]
+    ]);
+  }
+}
+function echoAlly() {
+  G.flags.echo_allied=true; updateRel('echo',30); adjustFaction('CULT',-5);
+  log("ECHO: I can show you a route into the Cathedral that bypasses the congregation. And when you are done — destroy the fragment in my implant. I cannot carry it anymore.",'npc');
+  log('ECHO will guide you through the Cathedral. Adds stealth option in Fractured Saints.','good');
+  checkAllNPCMet(); update(); intro();
+}
+function checkAllNPCMet() {
+  if(G.flags.sable_met&&G.flags.riven_met&&G.flags.echo_met)unlockAchievement('all_npc');
+}
+
+// ═══ WANTED + BOUNTY ══════════════════════════════════════════════════════════
+function addWanted(n) {
+  n=n||1; G.wanted=Math.min(5,G.wanted+n);
+  if(G.wanted>=4){Object.keys(G.world).forEach(function(z){G.world[z].threat=Math.min(G.world[z].threat+1,10);});if(!G.flags.bounty_active){G.flags.bounty_active=true;broadcastNews('bounty_active');tryUnlockCodex();}}
+  update();
+}
+function reduceWanted(n){n=n||1;G.wanted=Math.max(0,G.wanted-n);update();}
+function maybeTriggerBountyHunter() {
+  if(G.flags.bounty_active&&!G.flags.bounty_hunter_spawned&&G.kills>G.flags.bounty_kills+3){
+    G.flags.bounty_hunter_spawned=true; log('// BOUNTY HUNTER INCOMING //','danger'); fight('bounty_hunter');
+  }
+}
+
+// ═══ VOSS — RIVAL ARC ═════════════════════════════════════════════════════════
+function rivalEncounter(zone) {
+  if(G.flags.rival_dead||G.flags.rival_allied)return;
+  if(!G.flags.rival_met&&G.chapter>=2&&Math.random()<0.4){
+    G.flags.rival_met=true; tryUnlockCodex();
+    log('// RIVAL ENCOUNTER — VOSS //','rival');
+    log('Another runner steps out of the shadow. Tall. Better gear. Irritatingly calm.','rival');
+    log("VOSS: I know what you are carrying. Same job, other side. Smart way or loud way.",'rival');
+    choices([['Fight Voss',function(){fight('rival');},'dbtn'],['Talk',function(){rivalTalk();}],['Walk away',function(){log('You keep moving.','dim');updateRel('voss',-5);intro();}]]);
+    return;
+  }
+  if(G.flags.rival_met&&!G.flags.rival_allied&&G.flags.s3_step===2&&!G.flags.rival_interfered_s3){
+    G.flags.rival_interfered_s3=true;
+    log('// VOSS — SIGNAL INTERFERENCE //','rival');
+    log("VOSS on comms: Nice find. Been tracking that signal a week. Step back.",'rival');
+    choices([['Fight Voss for the node',function(){fight('rival');},'dbtn'],['Let Voss take half (+50 CRED)',function(){G.cred+=50;updateRel('voss',10);log("Voss nods. Half each.",'rival');intro();},'gbtn']]);
+    return;
+  }
+  if(G.flags.rival_met&&!G.flags.rival_allied&&G.flags.s4_step===2&&!G.flags.rival_interfered_s4){
+    G.flags.rival_interfered_s4=true;
+    log('// VOSS — CATHEDRAL //','rival');
+    log("VOSS: The Cult put a contract on that relic. I am here to collect.",'rival');
+    choices([['Hold your ground',function(){fight(['rival','cultist']);},'dbtn'],['Split the contract (+100 CRED)',function(){G.cred+=100;updateRel('voss',15);log("Voss pockets his cut.",'rival');intro();},'gbtn']]);
+    return;
+  }
+  if(G.flags.rival_allied&&G.flags.s5_step===3&&!G.flags.rival_tower_helped){
+    G.flags.rival_tower_helped=true;
+    log('// VOSS — TOWER BACKUP //','rival');
+    log("VOSS drops in through the ceiling vent. Good timing, right? Cover your left.",'rival');
+    log('Voss takes the secondary guard. You skip the extra encounter.','good');
+    unlockAchievement('rival_ally');
+  }
+}
+function rivalTalk() {
+  log("VOSS: Mutual profit. You keep the key, I get the access codes. Syndicate gets neither.",'rival');
+  choices([
+    ['Agree',function(){G.flags.rival_allied=true;adjustFaction('STREET',20);G.cred+=75;updateRel('voss',40);log("VOSS: Smart. 75 CRED good faith.",'rival');unlockAchievement('rival_ally');intro();},'gbtn'],
+    ['Refuse and fight',function(){fight('rival');},'dbtn'],
+    ['Walk away',function(){log('You walk.','dim');intro();}]
+  ]);
+}
+
+// ═══ SAFE HOUSES ══════════════════════════════════════════════════════════════
+function clearZone(zone){if(G.safeHouses[zone])return;G.safeHouses[zone]=true;G.world[zone].threat=Math.max(1,G.world[zone].threat-2);log('Zone '+zone+' cleared. Safe house established.','good');update();}
+
+// ═══ STATUS EFFECTS ═══════════════════════════════════════════════════════════
+function applyEnemyStatus(e,type){if(!e.statusEffects)e.statusEffects={};e.statusEffects[type]=(e.statusEffects[type]||0)+3;}
+function tickEnemyStatuses(enemies){
+  enemies.filter(function(e){return!e.dead&&e.statusEffects;}).forEach(function(e){
+    if(e.statusEffects.burn>0){e.hp-=4;e.statusEffects.burn--;log(e.name+' BURNING — 4 dmg','warn');}
+    if(e.statusEffects.bleed>0){e.hp-=3;e.statusEffects.bleed--;log(e.name+' BLEEDING — 3 dmg','warn');}
+    if(e.hp<=0&&!e.dead)e.dead=true;
+  });
+}
+function renderEnemyStatusTags(e){
+  if(!e.statusEffects)return'';
+  var t='';
+  if(e.statusEffects.stun>0)t+='<span class="etag stun">STUN:'+e.statusEffects.stun+'</span>';
+  if(e.statusEffects.burn>0)t+='<span class="etag burn">BURN:'+e.statusEffects.burn+'</span>';
+  if(e.statusEffects.shield>0)t+='<span class="etag shield">SHIELD</span>';
+  return t;
+}
+
+// ═══ ENEMY PANEL ══════════════════════════════════════════════════════════════
+function renderEnemyCards(enemies,targetIdx){
+  var panel=document.getElementById('multi-enemy-panel'); panel.className='show'; panel.innerHTML='';
+  enemies.forEach(function(e,i){
+    var card=document.createElement('div');
+    card.className='enemy-card'+(e.dead?' dead':'')+(i===targetIdx?' targeted':'');
+    var pct=Math.max(0,e.hp/e.maxHp)*100;
+    card.innerHTML='<div class="enemy-card-name"><span>'+e.name.toUpperCase()+(e.dead?' [DOWN]':'')+'</span><span style="font-size:9px">'+Math.max(0,e.hp)+' HP</span></div>'+
+      '<div class="enemy-card-bar"><div class="enemy-card-fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="enemy-card-tag">AI: '+e.ai.toUpperCase()+' — '+(AI_DESC[e.ai]||'')+(e.weak?' · WEAK: '+e.weak.toUpperCase():'')+' '+(e.phase===2?'[PHASE 2]':'')+' '+(e.enraged?'[ENRAGED]':'')+'</div>'+
+      '<div class="enemy-status-tags">'+renderEnemyStatusTags(e)+'</div>';
+    panel.appendChild(card);
+  });
+}
+function hideEnemyPanel(){document.getElementById('multi-enemy-panel').className='';document.getElementById('multi-enemy-panel').innerHTML='';}
+
+// ═══ HUD UPDATE ═══════════════════════════════════════════════════════════════
+function update() {
+  var pct=Math.max(0,G.hp/G.maxHp)*100;
+  var fill=document.getElementById('hpbar-fill');fill.style.width=pct+'%';fill.className=pct<=25?'low':pct<=50?'mid':'';
+  document.getElementById('hp-text').textContent=Math.max(0,G.hp)+'/'+G.maxHp;
+  // XP bar
+  var xpPct=(G.xp/G.xpNext)*100;
+  document.getElementById('xpbar-fill').style.width=xpPct+'%';
+  document.getElementById('xp-text').textContent=G.xp+'/'+G.xpNext;
+  document.getElementById('xp-label').textContent='XP (LVL '+G.lvl+')';
+  // Weight bar
+  var wt=carryWeight(); var mx=maxCarry(); var wtPct=(wt/mx)*100;
+  var wf=document.getElementById('weight-fill');wf.style.width=wtPct+'%';wf.className=wtPct>=100?'overloaded':wtPct>=70?'heavy':'';
+  document.getElementById('weight-text').textContent=wt+'/'+mx;
+  document.getElementById('s-ammo').textContent=G.ammo;document.getElementById('s-cred').textContent=G.cred;
+  document.getElementById('s-lvl').textContent=G.lvl;document.getElementById('s-kills').textContent=G.kills;
+  document.getElementById('s-chapter').textContent=G.chapter;document.getElementById('s-achieve').textContent=G.achievements.length;
+  document.getElementById('s-prestige').textContent=G.prestige||0;
+  var presEl=document.getElementById('prestige-badge');presEl.className=(G.prestige>0)?'show':'';
+  var titles=['?','THE PACKAGE','CROSSING LINES','THE FAITHFUL','FINAL SIGNAL'];
+  document.getElementById('chapter-banner').textContent='CHAPTER '+G.chapter+' — '+(titles[Math.min(G.chapter,4)]||'?');
+  // Skill badges with XP
+  ['combat','stealth','tech','survival'].forEach(function(sk){
+    document.getElementById('sk-'+sk).textContent=G.skillLvl[sk]||0;
+    var needed=50+(G.skillLvl[sk]||0)*25;
+    document.getElementById('skxp-'+sk).textContent=(G.skillXP[sk]||0)+'/'+needed+' XP';
+  });
+  var bb=document.getElementById('badge-bleed');bb.textContent='BLEED:'+G.status.bleed;bb.className='sbadge'+(G.status.bleed>0?' active':'');
+  var stb=document.getElementById('badge-stun');stb.style.display=G.status.stun>0?'':'none';stb.className='sbadge stun';
+  var brb=document.getElementById('badge-burn');brb.style.display=G.status.burn>0?'':'none';brb.textContent='BURN:'+G.status.burn;brb.className='sbadge burn';
+  var arm=G.armor+(hasPerk('thick_skin')?5:0)+(hasSkillNode('sv4')?5:0);
+  document.getElementById('badge-armor').textContent='ARMOR:'+arm;document.getElementById('badge-armor').className='sbadge'+(arm>0?' on':'');
+  document.getElementById('badge-weapon').textContent=G.weapon+(G.mods.length?' ['+G.mods.length+'M]':'');
+  document.getElementById('badge-mara').textContent=G.mara&&G.mara.active?'MARA:ONLINE':'MARA:OFFLINE';document.getElementById('badge-mara').className='sbadge'+(G.mara&&G.mara.active?' on':'');
+  var pb=document.getElementById('perk-badges');pb.innerHTML='';
+  G.perks.forEach(function(pid){var p=null;for(var i=0;i<ALL_PERKS.length;i++){if(ALL_PERKS[i].id===pid){p=ALL_PERKS[i];break;}}if(!p)return;var s=document.createElement('span');s.className='sbadge perk';s.textContent=p.tag;pb.appendChild(s);});
+  Object.keys(G.factions).forEach(function(f){var el=document.getElementById('f-'+f);if(!el)return;var v=G.factions[f];el.textContent=(v>=0?'+':'')+v;el.className='rep'+(v>50?' trust':v<-50?' hostile':'');});
+  for(var i=1;i<=5;i++)document.getElementById('w'+i).className='star'+(i<=G.wanted?' lit':'');
+  var wl=document.getElementById('wanted-label');wl.textContent=WANTED_LABELS[G.wanted];wl.style.color=G.wanted>=3?'var(--bad)':G.wanted>=1?'var(--warn)':'var(--dim)';
+  Object.keys(G.world).forEach(function(z){
+    var th=document.getElementById('th-'+z);if(th){var t=G.world[z].threat;th.style.color=t>=6?'var(--bad)':t>=4?'var(--warn)':'var(--dim)';}
+    var dot=document.getElementById('dot-'+z);if(dot)dot.className='mdot'+(G.missions.some(function(m){return m.status==='active'&&m.zone===z;})?' show':'');
+    var safe=document.getElementById('safe-'+z);if(safe)safe.className='safe-icon'+(G.safeHouses[z]?' show':'');
+    var npcDot=document.getElementById('npc-'+z);if(npcDot){var hasNPC=(z==='MARKET'&&!G.flags.sable_quest_done)||(z==='TOWER'&&!G.flags.riven_met&&G.flags.s5_offered)||(z==='CHURCH'&&!G.flags.echo_allied&&G.chapter>=3);npcDot.className='npc-dot'+(hasNPC?' show':'');}
+    var node=document.querySelector('[data-zone="'+z+'"]');if(node&&G.safeHouses[z])node.classList.add('safehouse');
+  });
+  var mb=document.getElementById('mission-banner');var active=G.missions.filter(function(m){return m.status==='active';});
+  if(active.length){mb.className='show';mb.textContent='> '+active[0].title+(active.length>1?' (+'+(active.length-1)+')':'');}else mb.className='';
+  updateCompBadge();recalcEconomy();renderRelWeb();renderCraftPanel();
+  renderInventory();renderMods();renderLore();renderMissionLog();renderAchievements();tryUnlockCodex();
+  // Passive achievement checks
+  if(G.kills>=10)unlockAchievement('executioner_a');if(G.stats.crits>=20)unlockAchievement('crit_machine');if(G.wanted>=5)unlockAchievement('bounty_survive');if(G.lore.length>=18)unlockAchievement('collector');if(G.stats.missionsComplete>=5)unlockAchievement('five_missions');if(G.stats.envKills>=3)unlockAchievement('env_killer');if(G.stats.counterAttacks>=10)unlockAchievement('counter_expert');
+}
+function effectiveArmor(){return G.armor+(hasPerk('thick_skin')?5:0)+(hasSkillNode('sv4')?5:0);}
+
+// ═══ INVENTORY ════════════════════════════════════════════════════════════════
+function renderInventory() {
+  var grid=document.getElementById('invgrid');
+  var wt=carryWeight(); var mx=maxCarry();
+  document.getElementById('inv-count').textContent=wt+'/'+mx+' weight';
+  if(!G.inv.length){grid.innerHTML='<span style="color:var(--dim);font-size:11px">Empty</span>';return;}
+  grid.innerHTML='';
+  G.inv.forEach(function(id){
+    var item=ITEMS[id];if(!item)return;
+    var el=document.createElement('div');el.className='invitem';
+    el.style.borderColor=item.quest?'rgba(76,255,212,.4)':'';el.style.color=item.quest?'var(--teal)':'';
+    el.textContent='• '+item.name;
+    var wspan=document.createElement('span');wspan.className='item-weight';wspan.textContent=(ITEM_WEIGHTS[id]||1)+'w';el.appendChild(wspan);
+    if(!item.quest)el.onclick=(function(iid){return function(){useItem(iid);};})(id);
+    grid.appendChild(el);
+  });
+}
+function useItem(id) {
+  var item=ITEMS[id];if(!item||item.quest)return;
+  var idx=G.inv.indexOf(id);if(idx===-1)return;G.stats.itemsUsed++;
+  if(item.heal){
+    var extra=(hasPerk('iron_stomach')?15:0)+(hasSkillNode('t1')?10:0);
+    var healed=Math.min(G.maxHp,G.hp+item.heal+extra)-G.hp;G.hp=Math.min(G.maxHp,G.hp+item.heal+extra);
+    log('Applied '+item.name+'. +'+healed+' HP.','good');G.inv.splice(idx,1);gainSkillXP('survival',5);
+  } else if(item.armor){equip(id);return;}
+  else if(item.type==='throwable'){
+    if(!G.inCombat){log('Nothing to throw at.','dim');return;}
+    var dmgAmt=item.dmg*(hasSkillNode('hack')?2:1);
+    log('EMP detonated — '+dmgAmt+' dmg.','good');
+    var targets=Array.isArray(window._CE)?window._CE.filter(function(e){return!e.dead;}):(window._CE?[window._CE]:[]);
+    targets.forEach(function(e){e.hp-=Math.floor(dmgAmt/Math.max(1,targets.length));});
+    G.inv.splice(idx,1);gainSkillXP('tech',5);
+  } else if(item.type==='ammo'){log('Fire Rounds loaded. Next shots apply Burn.','good');G.status.fireLoaded=3;G.inv.splice(idx,1);}
+  else if(item.skillXP){gainSkillXP('combat',item.skillXP);gainSkillXP('stealth',item.skillXP);log('Neural Boost: +'+item.skillXP+' XP to all skills.','good');G.inv.splice(idx,1);}
+  update();
+}
+function equip(id){if(id==='armor_vest'||id==='armor_patch'){var amt=ITEMS[id].armor||5;G.armor=Math.min(20,G.armor+amt);log('Equipped '+ITEMS[id].name+'. +'+amt+' mitigation.','good');var i=G.inv.indexOf(id);if(i!==-1)G.inv.splice(i,1);}update();}
+
+// ═══ MODS + PERKS ═════════════════════════════════════════════════════════════
+function renderMods(){
+  var grid=document.getElementById('modgrid');grid.innerHTML='';
+  if(!G.mods.length&&!G.perks.length&&(!G.skillNodes||!G.skillNodes.length)){grid.innerHTML='<span style="color:var(--dim);font-size:11px">None</span>';return;}
+  G.mods.forEach(function(id){var m=MODS[id];if(!m)return;var el=document.createElement('div');el.className='modbadge';el.textContent=m.name+' — '+m.effect;grid.appendChild(el);});
+  G.perks.forEach(function(pid){var p=null;for(var i=0;i<ALL_PERKS.length;i++){if(ALL_PERKS[i].id===pid){p=ALL_PERKS[i];break;}}if(!p)return;var el=document.createElement('div');el.className='perk-badge';el.textContent='★ '+p.name+' — '+p.desc;grid.appendChild(el);});
+  (G.skillNodes||[]).forEach(function(nid){var found=null;Object.values(SKILL_TREE).forEach(function(arr){arr.forEach(function(n){if(n.id===nid)found=n;});});if(!found)return;var el=document.createElement('div');el.className='modbadge';el.style.borderColor='rgba(76,255,154,.3)';el.textContent='TREE: '+found.name;grid.appendChild(el);});
+}
+function getModifiedWeapon(){
+  var w=JSON.parse(JSON.stringify(WEAPONS[G.weapon]));
+  G.mods.forEach(function(id){var m=MODS[id];if(!m)return;if(m.accBonus)w.acc=Math.min(.99,w.acc+m.accBonus);if(m.critBonus)w.crit=Math.min(.99,w.crit+m.critBonus);if(m.dmgFlat){w.dmg[0]+=m.dmgFlat;w.dmg[1]+=m.dmgFlat;}if(m.ammoMod)w.ammoUse=Math.max(1,w.ammoUse+m.ammoMod);});
+  // War Machine skill node: +10 flat dmg
+  if(hasSkillNode('warmachine')){w.dmg[0]+=10;w.dmg[1]+=10;}
+  return w;
+}
+function installMod(id){if(G.mods.indexOf(id)!==-1){log('Already installed.','dim');return;}var m=MODS[id];if(!m)return;var cost=Math.round(m.cost*(hasSkillNode('t3')?0.8:1));if(G.cred<cost){log('Insufficient CRED.','danger');return;}G.cred-=cost;G.mods.push(id);log('MOD: '+m.name+' — '+m.effect,'good');gainSkillXP('tech',8);update();}
+
+// ═══ LORE ═════════════════════════════════════════════════════════════════════
+function renderLore(){
+  var grid=document.getElementById('lore-grid');document.getElementById('lore-count').textContent=G.lore.length+'/'+LORE_POOL.length;
+  if(!G.lore.length){grid.innerHTML='<span style="color:var(--dim);font-size:11px">None.</span>';return;}
+  grid.innerHTML='';
+  G.lore.forEach(function(id){var l=null;for(var i=0;i<LORE_POOL.length;i++){if(LORE_POOL[i].id===id){l=LORE_POOL[i];break;}}if(!l)return;var el=document.createElement('div');el.className='lore-entry';el.innerHTML='<div class="lore-title">// '+l.title+'</div>'+l.text;grid.appendChild(el);});
+}
+function tryFindLore(zone){
+  // Hawk companion auto-finds lore
+  var chance=0.5+(G.companion&&G.companion.id==='hawk'&&G.companion.upgradeDone?0.4:0);
+  var av=LORE_POOL.filter(function(l){return l.zone===zone&&G.lore.indexOf(l.id)===-1;});
+  if(!av.length)return;
+  if(Math.random()<chance){var l=pick(av);G.lore.push(l.id);log('FRAGMENT: '+l.title,'lore');log(l.text,'lore');gainSkillXP('stealth',5);update();}
+}
+
+// ═══ STATS ════════════════════════════════════════════════════════════════════
+function showStats(){
+  var p=document.getElementById('statspanel');p.style.display=p.style.display==='none'?'block':'none';if(p.style.display==='none')return;
+  var rows=[['Kills',G.kills],['Fights',G.stats.totalFights],['Multi Kills',G.stats.multiKills],['Crits',G.stats.crits],['Misses',G.stats.misses],['Highest Hit',G.stats.highestDmg],['Dmg Dealt',G.stats.dmgDealt],['Dmg Taken',G.stats.dmgTaken],['Items Used',G.stats.itemsUsed],['Retreats',G.stats.retreats],['Ghost Runs',G.stats.ghostRuns],['Combo Hits',G.stats.comboHits],['Env Kills',G.stats.envKills],['Counter Atks',G.stats.counterAttacks],['Crafted',G.stats.crafted],['Missions',G.stats.missionsComplete],['Lore',G.lore.length+'/'+LORE_POOL.length],['Achievements',G.achievements.length+'/'+ACHIEVEMENT_DEFS.length],['Mara Trust',G.mara?G.mara.trust:0],['Turn',G.turn],['Prestige',G.prestige||0]];
+  document.getElementById('stats-grid').innerHTML=rows.map(function(r){return'<div class="stat-row">'+r[0]+' <span>'+r[1]+'</span></div>';}).join('');
+}
+
+// ═══ MISSIONS ═════════════════════════════════════════════════════════════════
+function addMission(id,title,desc,zone){if(G.missions.some(function(m){return m.id===id;}))return;G.missions.push({id:id,title:title,desc:desc,zone:zone,status:'active'});log('// NEW MISSION: '+title+' //','mission');log(desc,'mission');update();toast('NEW MISSION: '+title,3000);}
+function completeMission(id,reward){var m=G.missions.find(function(m){return m.id===id;});if(!m)return;m.status='done';G.stats.missionsComplete++;log('// MISSION COMPLETE: '+m.title+' //','mission');if(reward)log(reward,'good');update();toast('MISSION COMPLETE',2500);}
+function renderMissionLog(){
+  var el=document.getElementById('mission-entries');var cnt=document.getElementById('mission-count');
+  cnt.textContent=G.missions.filter(function(m){return m.status==='active';}).length+' active';
+  if(!G.missions.length){el.innerHTML='<span style="color:var(--dim);font-size:11px">No missions yet.</span>';return;}
+  el.innerHTML='';
+  G.missions.forEach(function(m){var div=document.createElement('div');div.className='mission-entry'+(m.status==='active'?' active':m.status==='done'?' done':' failed');var icon=m.status==='active'?'>':m.status==='done'?'OK':'XX';div.innerHTML='<div class="m-title"><span>'+m.title+'</span><span>'+icon+'</span></div><div class="m-desc">'+m.desc+'</div>';el.appendChild(div);});
+}
+function showMissionLog(){document.getElementById('mission-log-panel').scrollIntoView({behavior:'smooth'});}
+
+// ═══ LOOT + XP + LEVEL + PERKS ═══════════════════════════════════════════════
+function rollLoot(){
+  var pool=['medkit','stim','armor_vest','bleed_kit','emp','nanopatch','fire_round'];
+  var chance=0.6+(hasSkillNode('sv2')?0.2:0);
+  if(Math.random()<chance){
+    if(carryWeight()>=maxCarry()){log('Carry limit reached — no room for loot.','warn');return;}
+    var item=pick(pool);G.inv.push(item);log('Search — '+ITEMS[item].name+'.','good');
+  } else log('Nothing worth taking.','dim');
+  if(hasPerk('scavenger')&&Math.random()<.6){var b=rnd(5,20);G.cred+=b;log('Scavenger: +'+b+' CRED.','good');}
+}
+function gainXP(amt){
+  G.xp+=amt;gainSkillXP('combat',Math.floor(amt/5));
+  if(G.xp>=G.xpNext){G.lvl++;G.xp=0;G.xpNext+=75;G.maxHp+=10;G.hp=G.maxHp;log('LEVEL '+G.lvl+' — HP restored.','good');toast('LEVEL UP -> '+G.lvl);offerPerks();}
+  update();
+}
+function offerPerks(){
+  var av=ALL_PERKS.filter(function(p){return G.perks.indexOf(p.id)===-1;});if(!av.length)return;
+  var opts=[];for(var i=0;i<Math.min(3,av.length);i++){var ri=Math.floor(Math.random()*av.length);opts.push(av.splice(ri,1)[0]);}
+  var overlay=document.getElementById('perk-overlay');var box=document.getElementById('perk-choices');box.innerHTML='';overlay.className='show';
+  opts.forEach(function(p){var div=document.createElement('div');div.className='perk-choice';div.innerHTML='<div class="perk-name">★ '+p.name+' ['+p.tag+']</div><div class="perk-desc">'+p.desc+'</div>';div.onclick=(function(pid){return function(){G.perks.push(pid);overlay.className='';log('PERK: '+pid,'perk');update();};})(p.id);box.appendChild(div);});
+}
+function upgradeSkill(t){if(G.skillLvl[t]!==undefined){G.skillLvl[t]++;G.skills[t]=G.skillLvl[t];}log('SKILL: '+t.toUpperCase()+' -> '+G.skills[t],'good');update();}
+function applySkillDamage(base,isFirst){
+  var bonus=G.skills.combat*2;
+  if(hasPerk('underdog')&&window._CE&&Array.isArray(window._CE)&&window._CE.filter(function(e){return!e.dead;}).length>1)bonus+=4;
+  if(isFirst&&hasSkillNode('c1'))bonus+=5; // Quick Draw
+  return base+bonus;
+}
+
+// ═══ CHAPTER + FACTION ════════════════════════════════════════════════════════
+function advanceChapter(n){if(G.chapter>=n)return;G.chapter=n;var titles=['?','THE PACKAGE','CROSSING LINES','THE FAITHFUL','FINAL SIGNAL'];log('=== CHAPTER '+n+': '+(titles[Math.min(n,4)]||'?')+' ===','chapter');broadcastNews('chapter'+n);update();toast('CHAPTER '+n,3000);}
+function adjustFaction(f,val){G.factions[f]=(G.factions[f]||0)+val;var v=G.factions[f];if(v>50)log(f+' trusts you.','good');if(v<-50)log(f+' is HOSTILE.','danger');recalcEconomy();update();}
+
+// ═══ COMBAT ENGINE ════════════════════════════════════════════════════════════
+function fight(types) {
+  if(G.inCombat){log('Already in combat!','danger');return;}
+  G.inCombat=true; G.stats.totalFights++; advanceTurn();
+  var typeArr=Array.isArray(types)?types:[types];
+  var enemies=typeArr.map(function(t){
+    var tpl=ENEMIES[t]||ENEMIES.grunt; var e=JSON.parse(JSON.stringify(tpl));
+    e.maxHp=e.hp;e.enraged=false;e.adaptCrit=0;e.dead=false;e.skipNext=false;
+    e.phase=1;e.statusEffects={};e._armorStripped=false;return e;
+  });
+  window._CE=enemies.length===1?enemies[0]:enemies;
+  var isMulti=enemies.length>1; if(isMulti)G.stats.multiKills++;
+  var targetIdx=hasPerk('overwatch')?enemies.reduce(function(mi,e,i){return e.hp<enemies[mi].hp?i:mi;},0):0;
+  var firstShot=hasPerk('overclock')||hasSkillNode('phantom');
+  var nShotsFired=0,counterPending=false;
+  var ironwillUsed=false; // Iron Will node
+  G.combo=0; updateComboBar();
+  var envOpt=ENV_KILLS[G.location];
+  var zoneIntros={SPRAWL:['A shape detaches from the alley wall.','You hear boots too late.','The Sprawl throws something at you from the dark.'],MARKET:['A vendor clocks your face and whistles.','Someone in the crowd was not shopping.'],LANE:['The Red Lantern goes quiet. All exits close.','Something moves in the strobed light.'],BRIDGE:['The bridge checkpoint goes to red alert.','A drone drops into hover-lock.'],CHURCH:['Candlelight flickers. From the shadows, the Cult rises.','The organ hits one note. Then they appear.'],DEPTHS:['The tunnels go dead-silent. Footsteps begin.','Warning lights strobe.'],TOWER:['The Tower automated defenses light up.','Security drones descend.'],RAIL:['The old tunnels echo. Something is moving.','A beam of light sweeps across you.']};
+  log(pick(zoneIntros[G.location]||zoneIntros.SPRAWL),'combat-header');
+  if(G.isNight)log('// NIGHT COMBAT — accuracy -5% //','warn');
+  if(isMulti)log('MULTIPLE: '+enemies.map(function(e){return e.name.toUpperCase();}).join(', '),'danger');
+  else log('ENCOUNTER: '+enemies[0].name.toUpperCase()+' ['+enemies[0].ai+']','danger');
+  logDiv('COMBAT'); renderEnemyCards(enemies,targetIdx);
+  if(G.companion&&G.companion.id==='hawk'&&G.companion.hp>0)log('ORACLE recon: '+enemies.map(function(e){return e.name+' ('+e.hp+' HP, '+e.ai+')';}).join(', '),'comp');
+
+  function aliveEnemies(){return enemies.filter(function(e){return!e.dead;});}
+  function allDead(){return enemies.every(function(e){return e.dead;});}
+  var isFirstAttack=true;
+
+  function playerTurn(){
+    counterPending=false;
+    if(allDead()){endCombat();return;}
+    while(targetIdx<enemies.length&&enemies[targetIdx].dead)targetIdx++;
+    if(targetIdx>=enemies.length)targetIdx=enemies.findIndex(function(e){return!e.dead;});
+    if(targetIdx===-1){endCombat();return;}
+    var e=enemies[targetIdx];
+    if(G.status.stun>0){G.status.stun--;log('STUNNED — turn lost.','warn');update();return enemiesAttack();}
+    var w=getModifiedWeapon();
+    if(G.ammo<w.ammoUse){var rel=G.mods.indexOf('drum_feed')!==-1?MODS.drum_feed.reloadBonus:10;G.ammo+=rel;log('Reloading — +'+rel+' rounds.','warn');resetCombo();update();return enemiesAttack();}
+    G.ammo-=w.ammoUse;nShotsFired++;
+    var accPenalty=(G.isNight&&!hasPerk('night_vision')&&!hasSkillNode('s1'))?0.05:0;
+    var acc=w.acc+(G.skills.stealth>=2?0.10:0)-accPenalty;
+    var hits=firstShot||Math.random()<=acc;firstShot=false;
+    if(!hits){
+      G.stats.misses++;resetCombo();log(pick(MISS_LINES[G.weapon]||MISS_LINES.PISTOL)+' [MISS]','danger');
+      if(hasPerk('dead_eye')){e.hp-=3;G.stats.dmgDealt+=3;log('Dead Eye: +3 dmg.','good');}
+      if(e.ai==='defensive')e.hp=Math.min(e.maxHp,e.hp+5);
+      renderEnemyCards(enemies,targetIdx);return enemiesAttack();
+    }
+    var dmg=rnd(w.dmg[0],w.dmg[1]);
+    dmg=applySkillDamage(dmg,isFirstAttack);isFirstAttack=false;
+    var momentum=hitCombo();if(momentum)dmg=Math.round(dmg*getComboMult());
+    var isCrit=false;
+    // Phantom Strike node: first hit always crits
+    var critChance=hasSkillNode('phantom')&&nShotsFired===1?1.0:Math.max(.02,w.crit-e.adaptCrit);
+    if(Math.random()<critChance){dmg*=2;isCrit=true;G.stats.crits++;log(pick(CRIT_LINES),'good');if(hasPerk('adrenaline'))G.hp=Math.min(G.maxHp,G.hp+5);if(e.ai==='adaptive'){e.adaptCrit+=.05;log(pick(ADAPT_LINES),'warn');}}
+    else log(pick(HIT_LINES[G.weapon]||HIT_LINES.PISTOL));
+    if(G.status.fireLoaded>0){applyEnemyStatus(e,'burn');G.status.fireLoaded--;log(e.name+' BURNING.','warn');}
+    if(G.mods.indexOf('cryo_round')!==-1&&Math.random()<MODS.cryo_round.stunChance)applyEnemyStatus(e,'stun');
+    if(G.mods.indexOf('incendiary')!==-1&&Math.random()<MODS.incendiary.burnChance)applyEnemyStatus(e,'burn');
+    // Armor piercer node
+    if(hasSkillNode('c2')&&Math.random()<0.2)e._armorStripped=true;
+    var wasUp=e.hp>=e.maxHp*0.5; e.hp-=dmg;
+    if(dmg>G.stats.highestDmg)G.stats.highestDmg=dmg; G.stats.dmgDealt+=dmg;
+    if(e.ai==='berserker'&&wasUp&&e.hp<e.maxHp*0.5&&!e.enraged){e.enraged=true;log(pick(ENRAGE_LINES),'danger');}
+    if(e.name==='VALE BOSS'&&e.hp<e.maxHp*0.3&&e.phase===1){e.phase=2;log('=== BOSS PHASE 2 — EMERGENCY PROTOCOLS ===','chapter');e.dmg=[20,35];}
+    if(G.mara&&G.mara.support&&G.hp<G.maxHp*0.2){G.hp=Math.min(G.maxHp,G.hp+10);log("Mara: 'Injecting stimulant.' +10 HP",'mara');}
+    log('DAMAGE: '+dmg+(isCrit?' x2':'')+(momentum?' MOMENTUM':'')+' -> '+e.name+': '+Math.max(0,e.hp)+' HP','good');
+    var compDmg=companionAction(enemies,targetIdx);
+    if(compDmg>0&&enemies[targetIdx]&&!enemies[targetIdx].dead)enemies[targetIdx].hp-=compDmg;
+    tickEnemyStatuses(enemies);
+    // Execution Mastery: killing crit restores 15 HP
+    if(e.hp<=0){
+      if(isCrit&&hasSkillNode('c3')){G.hp=Math.min(G.maxHp,G.hp+15);log('Execution Mastery: +15 HP.','good');}
+      killEnemy(e,typeArr[enemies.indexOf(e)]);if(allDead()){endCombat();return;}
+    }
+    // Reinforcements at high wanted
+    if(G.wanted>=3&&aliveEnemies().length>0&&Math.random()<0.12&&aliveEnemies().length<4){
+      log('// REINFORCEMENTS //','danger');
+      var rf=JSON.parse(JSON.stringify(ENEMIES.reinforcement));
+      rf.maxHp=rf.hp;rf.dead=false;rf.skipNext=false;rf.statusEffects={};rf._armorStripped=false;rf.adaptCrit=0;rf.enraged=false;
+      enemies.push(rf);typeArr.push('reinforcement');
+    }
+    renderEnemyCards(enemies,targetIdx);if(!allDead())enemiesAttack();
+  }
+
+  function killEnemy(e,type){
+    e.dead=true;logDiv('TARGET DOWN');
+    var tdata=ENEMIES[type]||e;
+    log(pick(['Goes down hard.','Drops without drama.','Does not get back up.','The noise stops.']),'good');
+    if(tdata.cred>0)log('+'+tdata.cred+' CRED | +'+tdata.xp+' XP','good');
+    G.cred+=tdata.cred;gainXP(tdata.xp);rollLoot();G.kills++;
+    if(hasPerk('executioner_p'))G.hp=Math.min(G.maxHp,G.hp+10);
+    var wGain=1;if(G.mods.indexOf('suppressor')!==-1)wGain+=MODS.suppressor.wantedMod;
+    // Ghost Walk node: stealth kills no wanted
+    if(!(hasSkillNode('s2')&&nShotsFired===0))addWanted(Math.max(0,wGain));
+    if(Math.random()<.2)gainSkillXP('combat',5);
+    checkMissionKillTriggers(type);
+    if(type==='rival'){broadcastNews('voss_dead');G.flags.rival_dead=true;updateRel('voss',-50);}
+    if(type==='bounty_hunter'){G.flags.bounty_hunter_spawned=false;G.flags.bounty_kills=G.kills;log('Bounty Hunter neutralized.','good');unlockAchievement('bounty_survive');}
+    var nextIdx=enemies.findIndex(function(en){return!en.dead;});if(nextIdx!==-1)targetIdx=nextIdx;
+  }
+
+  function enemiesAttack(){
+    if(allDead()){endCombat();return;}
+    var didDodge=false;
+    aliveEnemies().forEach(function(e){
+      if(e.dead)return;
+      if(e.statusEffects&&e.statusEffects.stun>0){e.statusEffects.stun--;log(e.name+' STUNNED.','warn');return;}
+      if(e.skipNext){e.skipNext=false;log(e.name+' recovers.','dim');return;}
+      if(e.ai==='tactical'&&Math.random()<.20){log('They sidestep — COUNTER-ATTACK WINDOW OPEN.','counter');didDodge=true;counterPending=true;resetCombo();return;}
+      var dmg=rnd(e.dmg[0],e.dmg[1]);
+      var armor=e._armorStripped?0:effectiveArmor();e._armorStripped=false;
+      var armorApplied=!(e.ai==='berserker'&&e.enraged);var raw=dmg;
+      if(armorApplied)dmg=Math.max(0,dmg-armor);
+      if(G.status.shield>0){G.status.shield=0;log('Your shield absorbs the hit!','good');return;}
+      if(G.companion&&G.companion.bond>=50&&G.companion.id==='wolf'&&Math.random()<.3){companionTakeDamage(dmg);log(G.companion.emoji+' '+G.companion.name+' intercepts!','comp');return;}
+      var bleed=Math.random()<(e.ai==='tactical'?.45:.20)&&G.status.bleed===0;
+      var bleedAmt=hasSkillNode('sv1')?Math.max(1,3-1):3;
+      if(bleed){G.status.bleed=hasPerk('nerve_block')?Math.max(1,bleedAmt-1):bleedAmt;}
+      G.hp-=dmg;G.stats.dmgTaken+=dmg;resetCombo();
+      // Iron Will: survive killing blow once
+      if(G.hp<=0&&!ironwillUsed&&hasSkillNode('ironwill')){G.hp=1;ironwillUsed=true;log('IRON WILL — you survive at 1 HP!','good');}
+      var typeKey=typeArr[enemies.indexOf(e)]||'grunt';
+      log(pick(ENEMY_HIT_LINES[typeKey]||ENEMY_HIT_LINES.grunt)+' '+dmg+' dmg'+(armorApplied&&armor>0&&raw>dmg?' ('+armor+' absorbed)':'')+(bleed?' [BLEEDING]':''),dmg>0?'danger':'dim');
+      if(G.companion&&G.companion.hp>0&&Math.random()<0.15)companionTakeDamage(rnd(3,7));
+    });
+    if(G.hp<=0){logDiv('SYSTEM FAILURE');log(pick(PLAYER_DEATH_LINES),'danger');log('YOU DIED','danger');hideEnemyPanel();G.inCombat=false;window._CE=null;G.combo=0;updateComboBar();choices([['RESTART',function(){location.reload();},'dbtn']]);return;}
+    update();showCombatChoices(didDodge);
+  }
+
+  function doCounterAttack(){
+    G.stats.counterAttacks++;var w=getModifiedWeapon();var e=enemies[targetIdx];
+    var dmg=applySkillDamage(rnd(w.dmg[0],w.dmg[1]),false);if(hasPerk('counter_reflex'))dmg=Math.round(dmg*1.5);
+    e.hp-=dmg;G.stats.dmgDealt+=dmg;log(pick(COUNTER_LINES)+' '+dmg+' counter damage!','counter');
+    hitCombo();if(e.hp<=0){killEnemy(e,typeArr[enemies.indexOf(e)]);if(allDead()){endCombat();return;}}
+    renderEnemyCards(enemies,targetIdx);counterPending=false;enemiesAttack();
+  }
+
+  function doEnvKill(){
+    var env=envOpt;var e=enemies[targetIdx];log(env.flavor,'env');
+    e.hp-=env.dmg;G.stats.dmgDealt+=Math.min(env.dmg,Math.max(0,e.hp)+env.dmg);G.stats.envKills++;
+    log('ENVIRONMENTAL KILL — '+env.label,'env');
+    if(e.hp<=0){killEnemy(e,typeArr[enemies.indexOf(e)]);if(allDead()){endCombat();return;}}
+    renderEnemyCards(enemies,targetIdx);if(!allDead())enemiesAttack();
+  }
+
+  function showCombatChoices(){
+    if(allDead()){endCombat();return;}
+    var w=getModifiedWeapon();var specCost=Math.max(1,w.ammoUse+(hasPerk('overload')?-1:0)+2);
+    var opts=[
+      ['Fire '+w.name+' ('+G.ammo+' rds)',playerTurn],
+      ['SPECIAL: '+w.special+' ('+specCost+' ammo)',function(){specialAbility(enemies,targetIdx,specCost,enemiesAttack,endCombat,typeArr,killEnemy);},'special']
+    ];
+    if(counterPending)opts.push(['COUNTER-ATTACK',doCounterAttack,'counter-btn']);
+    if(envOpt&&aliveEnemies().length>0)opts.push([envOpt.label,doEnvKill,'env-btn']);
+    opts.push(['Use Item',function(){if(!G.inv.length){log('Nothing.','dim');return enemiesAttack();}log('Select item below.','dim');showCombatChoices();}]);
+    if(enemies.length>1&&aliveEnemies().length>1){
+      aliveEnemies().forEach(function(e){
+        var ri=enemies.indexOf(e);
+        opts.push(['Target: '+e.name+' ('+e.hp+' HP)',(function(idx){return function(){targetIdx=idx;renderEnemyCards(enemies,targetIdx);showCombatChoices();};})(ri),'wbtn']);
+      });
+    }
+    var retreatPct=Math.round(50+G.skills.stealth*5+(hasSkillNode('s3')||hasPerk('ghost')?50:0));
+    opts.push(['Retreat ('+Math.min(retreatPct,100)+'%)',function(){
+      var ch=hasPerk('ghost')||hasSkillNode('s3')||Math.random()<(.5+G.skills.stealth*.05);
+      if(ch){log('You break and run.','good');G.stats.retreats++;if(nShotsFired===0)G.stats.ghostRuns++;G.combo=0;updateComboBar();hideEnemyPanel();G.inCombat=false;window._CE=null;checkChapterProgress();checkMissionProgress();intro();}
+      else{log('Retreat cut off.','danger');resetCombo();enemiesAttack();}
+    },'dbtn']);
+    choices(opts);
+  }
+
+  function endCombat(){
+    hideEnemyPanel();G.inCombat=false;window._CE=null;G.combo=0;updateComboBar();isFirstAttack=true;logDiv();update();
+    if(nShotsFired===0){G.stats.ghostRuns++;unlockAchievement('ghost_runner');}
+    if(enemies.every(function(e){return e.dead;})&&!G.safeHouses[G.location]&&Math.random()<0.4)clearZone(G.location);
+    if(G.kills>=1)unlockAchievement('first_blood');
+    if(typeArr.indexOf('boss')!==-1&&enemies.some(function(e){return e.name==='VALE BOSS'&&e.dead;})){broadcastNews('boss_dead');G.flags.boss_dead=true;setTimeout(triggerEnding,400);return;}
+    checkChapterProgress();checkMissionProgress();maybeTriggerBountyHunter();intro();
+  }
+  showCombatChoices();
+}
+
+// ═══ SPECIAL ABILITIES ════════════════════════════════════════════════════════
+function specialAbility(enemies,targetIdx,cost,afterFn,endFn,typeArr,killEnemy){
+  var w=WEAPONS[G.weapon];if(G.ammo<cost){log('Not enough ammo.','danger');return;}G.ammo-=cost;
+  var alv=enemies.filter(function(e){return!e.dead;});var target=enemies[targetIdx];
+  if(G.weapon==='PISTOL'){var w2=getModifiedWeapon();var d1=applySkillDamage(rnd(w2.dmg[0],w2.dmg[1]),false);var d2=applySkillDamage(rnd(w2.dmg[0],w2.dmg[1]),false);target.hp-=(d1+d2);G.stats.dmgDealt+=(d1+d2);log('DOUBLE TAP: '+d1+' + '+d2+' = '+(d1+d2),'good');}
+  else if(G.weapon==='SMG'){alv.forEach(function(e){e.hp-=5;G.stats.dmgDealt+=5;});log('SUPPRESSING FIRE — all targets 5 dmg.','good');}
+  else if(G.weapon==='RIFLE'){var w3=getModifiedWeapon();var dmg3=applySkillDamage(rnd(w3.dmg[0],w3.dmg[1]),false);if(Math.random()<w3.crit*2){dmg3*=2;G.stats.crits++;log('CALLED SHOT CRIT!','good');}else log('CALLED SHOT — armor bypassed.','good');target.hp-=dmg3;G.stats.dmgDealt+=dmg3;log(dmg3+' dmg, armor ignored.','good');}
+  else if(G.weapon==='SHOTGUN'){var w4=getModifiedWeapon();var dmg4=applySkillDamage(rnd(w4.dmg[0],w4.dmg[1]),false);target.hp-=dmg4;G.stats.dmgDealt+=dmg4;target.skipNext=true;log('KNOCKBACK: '+dmg4+' dmg — skips next attack.','good');}
+  enemies.forEach(function(e,i){if(!e.dead&&e.hp<=0)killEnemy(e,typeArr[i]);});
+  renderEnemyCards(enemies,targetIdx);
+  if(enemies.every(function(e){return e.dead;})){endFn();return;}afterFn();
+}
+
+// ═══ MISSION KILL TRIGGERS ════════════════════════════════════════════════════
+function checkMissionKillTriggers(type){
+  // ── GHOST RUN FIX ──
+  // When fixer dies during s1_step===2, advance step and immediately show delivery choices
+  if(G.flags.s1_step===2&&type==='fixer'){
+    G.flags.s1_step=3;
+    if(carryWeight()<maxCarry())G.inv.push('data_chip');
+    log('Ghost Run: Fixer down. Data chip recovered from the body.','mission');
+    // Will be picked up by endCombat -> checkMissionProgress -> missionSeries1()
+  }
+  if(G.flags.s2_step===2&&type==='warden'){G.flags.s2_step=3;broadcastNews('warden_dead');log('Iron Debt: Warden destroyed. Vault accessible.','mission');}
+  if(G.flags.s3_step===2&&type==='signal_ghost'){G.flags.s3_step=3;log('Hollow Signal: Ghosts down. Locate the broadcast node.','mission');}
+  if(G.flags.s4_step===2&&type==='high_cultist'){G.flags.s4_step=3;if(carryWeight()<maxCarry())G.inv.push('cult_relic');log('Fractured Saints: High Cultist down. Relic unguarded.','mission');}
+  if(G.flags.s5_step===3&&type==='tower_elite'){G.flags.s5_step=4;log('Syndicate Tower: Elite down. Access the server core.','mission');}
+}
+
+// ═══ STATUS TICK ══════════════════════════════════════════════════════════════
+function statusTick(){
+  var bleedMod=hasSkillNode('sv1')?1:0;
+  if(G.status.bleed>0){var bd=Math.max(1,G.status.bleed-bleedMod);G.hp-=bd;G.stats.dmgTaken+=bd;log('Bleeding — -'+bd+' HP','danger');G.status.bleed--;}
+  if(G.status.burn>0&&!hasPerk('fireproof')){var burnMod=hasSkillNode('sv1')?1:0;G.hp-=Math.max(1,3-burnMod);G.stats.dmgTaken+=3;log('Burning — -3 HP','warn');G.status.burn--;}
+  if(G.status.stun>0){G.status.stun--;log('Stun fading.','dim');}
+  if(G.hp<=0){log(pick(PLAYER_DEATH_LINES),'danger');log('YOU DIED','danger');G.inCombat=false;choices([['RESTART',function(){location.reload();},'dbtn']]);}
+  update();
+}
+
+// ═══ MARA DIALOGUE ════════════════════════════════════════════════════════════
+function maraDialogue(){
+  if(!G.mara)G.mara={active:false,support:false,trust:0};
+  if(!G.flags.met_mara){log('Have not met Mara yet.','dim');return;}
+  if(G.flags.mara_missing&&!G.flags.mara_found){log('// MARA — CHANNEL DEAD //','mara');log('Static. She is gone dark.','mara');choices([['Search Red Lantern',function(){travel('LANE',document.querySelector('[data-zone="LANE"]'));},'pbtn'],['Leave it',function(){intro();}]]);return;}
+  if(G.flags.mara_finale){maraFinalConversation();return;}
+  log('// MARA VEY — SECURE CHANNEL //','mara');log("Her voice cuts through static. 'Still breathing?'",'mara');
+  var opts=[];
+  if(!G.flags.mara_q1)opts.push(['Ask about the package',function(){G.flags.mara_q1=true;G.mara.trust+=10;updateRel('mara',10);log("Mara: 'Neural key. Syndicate want it back. Do not open it.'",'mara');adjustFaction('UNDERSEA',5);maraDialogue();}]);
+  if(G.flags.mara_q1&&!G.flags.mara_q2)opts.push(['Ask who she works for',function(){G.flags.mara_q2=true;G.mara.trust+=10;updateRel('mara',10);log("Mara: 'Undersea. Syndicate burned us. Enemy of my enemy.'",'mara');adjustFaction('SYNDICATE',-10);maraDialogue();}]);
+  if(G.flags.mara_q2&&!G.flags.mara_q3)opts.push(['Request combat support',function(){if(G.mara.trust>=20){G.flags.mara_q3=true;G.mara.support=true;log("Mara: 'You drop below 20% — I intervene.'",'mara');log('MARA SUPPORT ACTIVE.','good');}else log("Mara: 'Not yet.'",'mara');maraDialogue();}]);
+  if(G.flags.mara_q3&&!G.flags.mara_q4&&G.chapter>=3)opts.push(['Ask about the Cathedral',function(){G.flags.mara_q4=true;G.mara.trust+=15;updateRel('mara',15);log("Mara: 'Pre-Collapse AI core. Key shuts it down — or frees it.'",'mara');adjustFaction('CULT',-10);adjustFaction('UNDERSEA',10);maraDialogue();}]);
+  if(G.flags.mara_q4&&!G.flags.mara_q5&&G.mara.trust>=40&&G.flags.boss_dead)opts.push(['Talk about what comes next',function(){G.flags.mara_q5=true;G.mara.trust+=20;updateRel('mara',20);G.flags.mara_finale=true;unlockAchievement('mara_finale_a');maraFinalConversation();},'pbtn']);
+  if(G.mara.trust>=20)opts.push(['Scrub heat (30 CRED)',function(){if(G.wanted>0&&G.cred>=30){G.cred-=30;reduceWanted(2);log("Mara: 'Scrubbed. 30 CRED.'",'mara');update();}else if(!G.wanted)log("Mara: 'You are clean.'",'mara');else log("Mara: 'Need 30 CRED.'",'mara');maraDialogue();}]);
+  if(G.factions.SYNDICATE>=30&&!G.flags.mara_betrayed)opts.push(['Sell her location to Syndicate',function(){G.flags.mara_betrayed=true;G.mara.active=false;G.mara.support=false;adjustFaction('SYNDICATE',25);adjustFaction('UNDERSEA',-50);updateRel('mara',-100);G.cred+=100;broadcastNews('mara_betrayed');log('You transmit her location. Channel goes dead.','warn');update();intro();},'dbtn']);
+  opts.push(['End call',function(){log('Channel closed.','dim');intro();}]);
+  choices(opts);
+}
+function maraFinalConversation(){
+  log('// MARA VEY — FINAL CHANNEL //','mara');
+  log('The static is different. Cleaner. She is somewhere with a view.','mara');
+  log("Mara: 'The first runner I ran with said the city always wins. I told him he was wrong. I still think I am right. Just less certain than I used to be.'",'mara');
+  log("Mara: 'I am going into the Depths myself. I am telling you, so someone knows.'",'mara');
+  choices([
+    ['Go with her',function(){log("Mara: '...Okay. Let us go.'",'mara');updateRel('mara',20);G.mara.trust=100;intro();},'pbtn'],
+    ['Let her go alone',function(){log("Mara: 'Good. Fewer variables.'",'mara');intro();}],
+    ['Tell her what you found in the Tower',function(){if(G.flags.s5_done){log("Mara: 'They were trying to rewrite a person. Not decode him. Rewrite. Then we need to go back in.'",'mara');G.mara.trust=100;updateRel('mara',25);adjustFaction('UNDERSEA',25);}else log("Mara: 'Go to the Tower first.'",'mara');maraFinalConversation();}]
+  ]);
+}
+
+// ═══ QUEST ENGINE ═════════════════════════════════════════════════════════════
+function quest(id){
+  if(id==='intro_package'&&!G.flags.package_seen){log('The package pulses once in your jacket — like a heartbeat that is not yours.');G.flags.package_seen=true;adjustFaction('SYNDICATE',-5);log('Someone in the city felt it too. They are already moving.');}
+  else if(id==='meet_mara'&&!G.flags.met_mara){log('An encrypted signal forces into your neural feed.','mara');G.flags.met_mara=true;if(!G.mara)G.mara={active:false,support:false,trust:0};adjustFaction('UNDERSEA',10);log('MARA VEY has made contact.','good');G.mara.active=true;updateRel('mara',5);tryUnlockCodex();update();}
+  else if(id==='mara_goes_dark'&&G.chapter>=2&&!G.flags.mara_missing&&G.flags.met_mara){G.flags.mara_missing=true;log("Mara's channel gone dark. 72 hours.",'warn');}
+  else if(id==='mara_found'&&G.flags.mara_missing&&!G.flags.mara_found&&G.location==='LANE'){G.flags.mara_found=true;G.mara.active=true;log('You find Mara in the back of the Red Lantern. Wounded.','mara');log("Mara: 'Two sweepers. Lost them. Do not look at me like that.'",'mara');G.mara.trust+=20;updateRel('mara',20);adjustFaction('UNDERSEA',15);advanceChapter(4);update();}
+  else if(id==='bridge_choice'&&!G.flags.bridge_bypassed){log('Bridge checkpoint scans your biosig.');if(G.factions.SYNDICATE>20){log('SYNDICATE clearance — you pass.','good');G.flags.bridge_bypassed=true;}else log('UNAUTHORIZED.','danger');}
+  else if(id==='cult_event'&&!G.flags.cult_agro){log('Cathedral surfaces covered in burned sigils.','danger');G.flags.cult_agro=true;G.world.CHURCH.threat+=2;broadcastNews('cult_agro');tryUnlockCodex();}
+}
+
+function storyTick(){
+  if(G.location==='SPRAWL'){quest('intro_package');if(!G.flags.comp_offered&&G.kills>=3)setTimeout(offerCompanion,600);}
+  if(G.location==='LANE'){quest('meet_mara');quest('mara_found');}
+  if(G.location==='BRIDGE')quest('bridge_choice');
+  if(G.location==='CHURCH'){quest('cult_event');echoEncounter();}
+  if((G.location==='MARKET'||G.location==='SPRAWL')&&G.factions.STREET>=10)setTimeout(sableEncounter,500);
+  if(G.location==='TOWER'&&G.flags.s5_offered)setTimeout(rivenEncounter,500);
+  if(G.companion&&G.companion.bond>=30)setTimeout(function(){checkCompanionQuest(G.location);},400);
+}
+
+function checkChapterProgress(){
+  if(G.chapter===1&&G.kills>=3&&!G.flags.ch2_unlocked){G.flags.ch2_unlocked=true;advanceChapter(2);quest('mara_goes_dark');}
+  if(G.chapter===2&&G.flags.met_mara&&G.kills>=7&&!G.flags.ch3_unlocked){G.flags.ch3_unlocked=true;advanceChapter(3);log('The Cathedral is open.','chapter');}
+  if(G.chapter===3&&G.flags.cult_agro&&!G.flags.ch4_unlocked){G.flags.ch4_unlocked=true;log('The Depths have opened.','chapter');}
+}
+
+function checkMissionProgress(){
+  if(G.kills>=5&&!G.flags.s1_offered)missionSeries1();
+  if(G.flags.s1_done&&!G.flags.s2_offered)missionSeries2();
+  if(G.flags.s2_done&&!G.flags.s3_offered)missionSeries3();
+  if(G.flags.s3_done&&!G.flags.s4_offered)missionSeries4();
+  if(G.flags.s4_done&&!G.flags.s5_offered)missionSeries5();
+  // ── KEY FIX: re-enter mission series to show delivery choices after kill triggers ──
+  if(G.flags.s1_step===3&&!G.flags.s1_done&&!G.inCombat)missionSeries1();
+  if(G.flags.s2_step===3&&!G.flags.s2_done&&!G.inCombat)s2_step3_vault();
+  if(G.flags.s3_step===3&&!G.flags.s3_done&&!G.inCombat)s3_step3_broadcast();
+  if(G.flags.s4_step===3&&!G.flags.s4_done&&!G.inCombat)s4_step3_relic();
+  if(G.flags.s5_step===4&&!G.flags.s5_done&&!G.inCombat)s5_step4_server();
+  rivalEncounter(G.location);maybeTriggerBountyHunter();
+}
+
+// ═══ MISSION SERIES ═══════════════════════════════════════════════════════════
+
+// SERIES 1: GHOST RUN — Fixed: delivery choices appear immediately after endCombat
+function missionSeries1(){
+  if(G.flags.s1_done)return;
+  if(!G.flags.s1_offered){
+    G.flags.s1_offered=true;G.flags.s1_step=1;
+    addMission('ghost_run','GHOST RUN','Pull a data chip from a fixer in the Sprawl. Silent = 200 CRED, loud = 100 CRED.','SPRAWL');
+    log("Undersea contact: 'Fixer selling runner IDs. Get the chip. Keep it quiet.'",'mara');
+    choices([
+      ['Go silent (Stealth 2 required)',function(){
+        G.flags.s1_silent=true;
+        if(G.skills.stealth>=2){G.flags.s1_step=2;log('Ghost approach. You slip past the drones.','good');fight('fixer');}
+        else{log('Stealth too low. Alarms trigger.','danger');G.flags.s1_silent=false;addWanted(1);fight(['grunt','fixer']);}
+      },'gbtn'],
+      ['Go in loud',function(){G.flags.s1_silent=false;G.flags.s1_step=2;addWanted(1);fight(['grunt','fixer']);}],
+      ['Later',function(){intro();}]
+    ]);
+    return;
+  }
+  // Step 3: fixer is dead, chip is in inventory — show delivery choices
+  if(G.flags.s1_step===3){
+    log('// GHOST RUN — DATA CHIP RECOVERED //','mission');
+    log('The chip is in your hands. Time to deliver — or sell.','mission');
+    choices([
+      ['Deliver chip to Undersea (Market drop)',function(){
+        G.flags.s1_done=true;
+        var idx=G.inv.indexOf('data_chip');if(idx!==-1)G.inv.splice(idx,1);
+        var pay=G.flags.s1_silent?200:100;
+        G.cred+=pay;adjustFaction('UNDERSEA',G.flags.s1_silent?20:10);updateRel('mara',10);
+        completeMission('ghost_run','+'+pay+' CRED');
+        if(G.flags.s1_silent)unlockAchievement('ghost_runner');
+        log(G.flags.s1_silent?'Ghost Run complete. Full pay. Not a shot fired.':'Ghost Run complete. Loud but effective.','good');
+        setTimeout(function(){missionSeries2();},600);intro();
+      },'gbtn'],
+      ['Sell chip to Syndicate (+300 CRED, -Undersea rep)',function(){
+        G.flags.s1_done=true;G.cred+=300;
+        adjustFaction('UNDERSEA',-15);adjustFaction('SYNDICATE',10);
+        var idx=G.inv.indexOf('data_chip');if(idx!==-1)G.inv.splice(idx,1);
+        completeMission('ghost_run','+300 CRED');
+        setTimeout(function(){missionSeries2();},600);intro();
+      },'dbtn'],
+      ['Keep the chip — hold it',function(){
+        log('You keep the chip. Undersea will not be pleased if you hold too long.','warn');intro();
+      }]
+    ]);
+  }
+}
+
+// SERIES 2: IRON DEBT
+function missionSeries2(){
+  if(G.flags.s2_done)return;
+  if(!G.flags.s2_offered){
+    G.flags.s2_offered=true;G.flags.s2_step=1;
+    addMission('iron_debt','IRON DEBT','Destroy the Warden in the Dead Rail to clear a debt with Street enforcer Kael.','RAIL');
+    updateRel('kael',-10);
+    log("Message: 'Kael is calling it in. Dead Rail. Destroy the Warden. Bring back the black box.'",'dim');
+    choices([
+      ['Head to Dead Rail',function(){travel('RAIL',document.querySelector('[data-zone="RAIL"]'));},'mbtn'],
+      ['Pay 300 CRED instead',function(){if(G.cred>=300){G.cred-=300;adjustFaction('STREET',5);updateRel('kael',20);log('Paid Kael. Debt cleared.','dim');G.flags.s2_done=true;completeMission('iron_debt');setTimeout(function(){missionSeries3();},600);}else log('Not enough CRED.','danger');intro();},'dbtn']
+    ]);
+    return;
+  }
+  if(G.flags.s2_step===1&&G.location==='RAIL'){G.flags.s2_step=2;fight('warden');}
+}
+function s2_step3_vault(){
+  if(G.flags.s2_done)return;
+  log('Vault in carriage seven is open. The black box is inside.','good');
+  choices([
+    ['Take it for Kael',function(){G.flags.s2_done=true;G.cred+=150;updateRel('kael',30);adjustFaction('STREET',15);completeMission('iron_debt','+150 CRED');setTimeout(function(){missionSeries3();},600);intro();},'gbtn'],
+    ['Open it and sell the data (+250 CRED)',function(){G.cred+=250;adjustFaction('STREET',-20);adjustFaction('UNDERSEA',15);updateRel('kael',-20);G.flags.s2_done=true;completeMission('iron_debt');setTimeout(function(){missionSeries3();},600);intro();},'dbtn']
+  ]);
+}
+
+// SERIES 3: HOLLOW SIGNAL
+function missionSeries3(){
+  if(G.flags.s3_done)return;
+  if(!G.flags.s3_offered){
+    G.flags.s3_offered=true;G.flags.s3_step=1;
+    addMission('hollow_signal','THE HOLLOW SIGNAL','A corrupted AI fragment broadcasts from the Dead Rail, warping implants.','RAIL');
+    log('Your implant catches a pre-Collapse frequency.','dim');
+    choices([['Enter the deep tunnels',function(){G.flags.s3_step=2;travel('RAIL',document.querySelector('[data-zone="RAIL"]'));},'mbtn'],['Ignore it',function(){intro();}]]);
+  }
+}
+function s3_step3_broadcast(){
+  if(G.flags.s3_done)return;
+  log('Signal Ghosts down. Broadcast node hums in the dark.','good');
+  choices([
+    ['Destroy the node',function(){G.flags.s3_done=true;G.cred+=175;gainXP(100);completeMission('hollow_signal');setTimeout(function(){missionSeries4();},600);intro();},'dbtn'],
+    ['Route to Undersea archives',function(){G.flags.s3_broadcast=true;adjustFaction('UNDERSEA',20);adjustFaction('SYNDICATE',-10);G.flags.s3_done=true;G.cred+=175;gainXP(100);completeMission('hollow_signal');setTimeout(function(){missionSeries4();},600);intro();},'gbtn'],
+    ['Absorb into your implant (+2 Tech skill, +100 CRED)',function(){gainSkillXP('tech',100);G.cred+=275;gainXP(100);G.flags.s3_done=true;completeMission('hollow_signal');setTimeout(function(){missionSeries4();},600);intro();},'wbtn']
+  ]);
+}
+
+// SERIES 4: FRACTURED SAINTS
+function missionSeries4(){
+  if(G.flags.s4_done)return;
+  if(!G.flags.s4_offered){
+    G.flags.s4_offered=true;G.flags.s4_step=1;
+    addMission('fract_saints','FRACTURED SAINTS','A High Cultist holds a relic that could fracture the Cult.','CHURCH');
+    log("Cult defector: 'The High Cultist has the Relic of Silence.'",'dim');
+    choices([
+      ['Enter the Cathedral',function(){G.flags.s4_step=2;travel('CHURCH',document.querySelector('[data-zone="CHURCH"]'));},'mbtn'],
+      ['Use Echo route (if allied)',function(){if(G.flags.echo_allied){log('Echo guides you through the side passage.','good');G.stats.ghostRuns++;G.flags.s4_step=2;fight(['high_cultist']);}else log('Have not allied with Echo yet.','dim');},'mbtn'],
+      ['Decline',function(){intro();}]
+    ]);
+  }
+}
+function s4_step3_relic(){
+  if(G.flags.s4_done)return;
+  log('Relic of Silence on the altar. It hums below hearing.','dim');
+  choices([
+    ['Destroy it',function(){adjustFaction('CULT',-30);var i=G.inv.indexOf('cult_relic');if(i!==-1)G.inv.splice(i,1);G.flags.s4_done=true;G.cred+=175;gainXP(125);completeMission('fract_saints');setTimeout(function(){missionSeries5();},600);intro();},'dbtn'],
+    ['Give to Undersea',function(){adjustFaction('UNDERSEA',25);adjustFaction('CULT',-15);G.cred+=275;var i=G.inv.indexOf('cult_relic');if(i!==-1)G.inv.splice(i,1);G.flags.s4_done=true;gainXP(125);completeMission('fract_saints');setTimeout(function(){missionSeries5();},600);intro();},'gbtn'],
+    ['Return to main Cult',function(){adjustFaction('CULT',20);adjustFaction('UNDERSEA',-10);G.cred+=375;G.flags.s4_cult_spared=true;var i=G.inv.indexOf('cult_relic');if(i!==-1)G.inv.splice(i,1);G.flags.s4_done=true;gainXP(125);completeMission('fract_saints');setTimeout(function(){missionSeries5();},600);intro();},'wbtn']
+  ]);
+}
+
+// SERIES 5: SYNDICATE TOWER
+function missionSeries5(){
+  if(G.flags.s5_done)return;
+  if(!G.flags.s5_offered){
+    G.flags.s5_offered=true;G.flags.s5_step=1;
+    addMission('synd_tower','SYNDICATE TOWER','Breach the Syndicate Tower. End Project SAINT.','TOWER');
+    log('All roads lead to the Syndicate Tower.','dim');
+    choices([['Begin the breach',function(){G.flags.s5_step=2;s5_step2_perimeter();},'wbtn'],['Prepare first',function(){intro();}]]);
+  }
+}
+function s5_step2_perimeter(){
+  G.flags.s5_step=2;log('Outside the Tower. Service tunnel (Tech 2) or lobby.','dim');
+  choices([
+    ['Service tunnel (Tech 2)',function(){if(G.skills.tech>=2){log('Tunnel override. No alarm.','good');if(G.flags.riven_intel)log("Riven intel: biometric traps bypassed.",'good');G.flags.s5_step=3;fight(['tower_elite','synd_agent']);}else{log('Tech too low.','danger');addWanted(2);fight(['synd_agent','synd_agent']);}},'gbtn'],
+    ['Lobby — direct breach',function(){log('Every system lights up.','danger');addWanted(2);G.flags.s5_step=3;fight(['synd_agent','guard']);},'dbtn']
+  ]);
+}
+function s5_step4_server(){
+  if(G.flags.s5_done)return;G.flags.s5_step=4;
+  log('Server core. Project SAINT all around you. The key vibrates.','dim');
+  if(G.flags.riven_intel)log("Riven was right: SAINT is a person. The architect is still running inside this system.",'warn');
+  choices([
+    ['Wipe Project SAINT — burn the servers',function(){G.flags.s5_tower_burned=true;adjustFaction('SYNDICATE',-30);adjustFaction('UNDERSEA',20);adjustFaction('STREET',10);G.flags.s5_done=true;G.cred+=300;gainXP(250);unlockAchievement('burn_it_down');broadcastNews('tower_burned');completeMission('synd_tower');intro();},'gbtn'],
+    ['Upload SAINT to public network',function(){adjustFaction('SYNDICATE',-25);adjustFaction('UNDERSEA',30);adjustFaction('STREET',20);G.flags.s5_done=true;G.cred+=300;gainXP(250);broadcastNews('tower_broadcast');completeMission('synd_tower');intro();},'mbtn'],
+    ['Keep access codes — sell to highest bidder',function(){G.cred+=500;G.flags.s5_done=true;completeMission('synd_tower');intro();},'dbtn']
+  ]);
+}
+
+// ═══ EPILOGUE ═════════════════════════════════════════════════════════════════
+function showEpilogue(endingType){
+  if(G.flags.epilogue_shown)return;G.flags.epilogue_shown=true;logDiv('THREE MONTHS LATER');
+  var cn=G.companion?G.companion.emoji+' '+G.companion.name:'';
+  var texts={
+    true_end:['The Syndicate does not recover. Not completely. The board restructures twice. The lower ranks dissolve into the street factions.','Mara runs the Undersea tunnels openly now — her face on transit network posters that someone keeps tearing down and she keeps replacing.',cn?cn+' moves differently through the city now. Like it belongs here.':'',G.flags.rival_allied?'Voss surfaces occasionally. Never stays. Sends you CRED on your birthday.':'','Saint Vale does not thank you. But for the first time in years, the Sprawl night-market runs until dawn.'],
+    syndicate:['The Syndicate promotes you. Not officially — you are a ghost on their payroll.','You receive assignments through dead drops. Mara is gone. You have stopped listening to that frequency in the static.'],
+    undersea:['Mara rebuilds the Undersea network faster than anyone expected. She has help — you.','You run logistics, security, occasionally negotiation.',cn?cn+' becomes a fixture of the tunnel routes.':''],
+    neutral:['The deal holds for four months. Then the Syndicate re-routes through a shell company.',G.flags.rival_allied?"Voss sends a message: 'Round two whenever you are ready.'":""],
+    runner:['Nobody knows what you did. The key is gone. The AI never woke.','You are a rumor — the ghost runner who stopped something before it started.',G.flags.rival_allied?"Voss leaves a package at a dead drop — 200 CRED and a note: 'Good call.'":'','Saint Vale keeps burning. You move through it like you always have. Quiet. Invisible. Still breathing.']
+  };
+  (texts[endingType]||texts.runner).filter(function(s){return s;}).forEach(function(line){log(line,'epilogue');});
+  choices([
+    ['NEW GAME+ (prestige) — skills carry, city harder',function(){
+      var sk=JSON.parse(JSON.stringify(G.skillLvl));var sl=JSON.parse(JSON.stringify(G.skills));
+      var sx=JSON.parse(JSON.stringify(G.skillXP||{}));var pe=G.perks.slice();var lv=G.lvl;
+      var ac=G.achievements.slice();var pr=(G.prestige||0)+1;var sn=(G.skillNodes||[]).slice();
+      resetGameSilent();
+      G.skillLvl=sk;G.skills=sl;G.skillXP=sx;G.perks=pe;G.lvl=lv;G.achievements=ac;G.prestige=pr;G.skillNodes=sn;
+      G.maxHp+=20;G.hp=G.maxHp;Object.keys(G.world).forEach(function(z){G.world[z].threat+=2;});
+      unlockAchievement('prestige_one');
+      update();log('NEW GAME+ PRESTIGE '+pr+' — skills carry. City harder. Good.','prestige');intro();
+    },'prestige-btn'],
+    ['Restart fresh',function(){resetGame();}]
+  ]);
+}
+
+// ═══ ENDING ═══════════════════════════════════════════════════════════════════
+function triggerEnding(){
+  G.flags.boss_dead=true;hideEnemyPanel();G.inCombat=false;window._CE=null;G.combo=0;updateComboBar();logDiv('ENDING');
+  var s=G.factions.SYNDICATE,u=G.factions.UNDERSEA;
+  var betrayed=G.flags.mara_betrayed,maraAlive=G.mara&&G.mara.active&&!betrayed;
+  var allDone=G.flags.s5_done,burned=G.flags.s5_tower_burned,maraMax=G.mara&&G.mara.trust>=80;
+  var endingType='runner';
+  if(allDone&&burned&&maraAlive&&maraMax&&u>s){endingType='true_end';log('TRUE ENDING — THE CITY REMEMBERS','ending');log('The BOSS falls. The Tower burns. Mara routes the broadcast through every node in Saint Vale. The board members flee. The rest try to spin it. They fail. Saint Vale does not thank you. But for the first time in a decade, people in the Sprawl walk out without checking their angles first.','ending');unlockAchievement('true_end');}
+  else if(betrayed){endingType='syndicate';log('SYNDICATE ENDING — THE COMPANY MAN','ending');log('You hand the key to the handler. The channel goes silent forever. The Syndicate thanks you in the language it understands: payment.','ending');}
+  else if(maraAlive&&u>s){endingType='undersea';log('UNDERSEA ENDING — THE SIGNAL FREED','ending');log("You open the key in the Depths with Mara watching. The AI wakes — not as a weapon, but as a witness. 'Good call,' Mara says.",'ending');}
+  else if(s>30){endingType='neutral';log('NEUTRAL ENDING — THE DEAL','ending');log('You negotiate. The Syndicate gets the hardware. Undersea gets its routes back. You get enough CRED to disappear.','ending');}
+  else{log('RUNNER ENDING — THE LAST SIGNAL','ending');log('You destroy the key. No one gets it. The AI never wakes. You walk out with nothing but the rain. Somewhere in the static, you think you hear Mara laughing.','ending');}
+  logDiv();log(G.kills+' kills · LVL '+G.lvl+' · '+G.stats.missionsComplete+' missions · '+G.achievements.length+' achievements · Prestige '+(G.prestige||0),'chapter');
+  setTimeout(function(){showEpilogue(endingType);},800);
+}
+
+// ═══ WORLD EVENTS + TRAVEL ════════════════════════════════════════════════════
+function worldEvent(zone){
+  if(G.inCombat)return;
+  if(G.safeHouses[zone]&&Math.random()<0.35){log('You rest in the safe house. HP restored.','good');G.hp=Math.min(G.maxHp,G.hp+30);if(G.companion&&G.companion.hp<G.companion.maxHp)G.companion.hp=Math.min(G.companion.maxHp,G.companion.hp+15);update();intro();return;}
+  var ambushChance=0.22+G.wanted*0.05+(G.isNight?0.10:0);
+  var r=Math.random();
+  if(r<ambushChance){
+    log('Zone turns hostile.','danger');
+    var mpools={SPRAWL:['rat','grunt'],MARKET:['rat','grunt'],LANE:['grunt','cyberdog'],BRIDGE:['guard','grunt'],CHURCH:['assassin','guard'],DEPTHS:['assassin','guard'],TOWER:['tower_elite','synd_agent'],RAIL:['rail_raider','rail_raider']};
+    if(G.chapter>=2&&Math.random()<.4){var pool2=mpools[zone]||['grunt','rat'];fight([pick(pool2),pick(pool2)]);}
+    else{var rpools={SPRAWL:['rat','grunt'],MARKET:['rat','grunt'],LANE:['grunt','cyberdog'],BRIDGE:['guard','cyberdog'],CHURCH:['assassin','guard'],DEPTHS:['assassin','boss'],TOWER:['tower_elite','synd_agent'],RAIL:['rail_raider','warden']};var rpool=rpools[zone]||['grunt'];if(G.wanted>=3)rpool=rpool.concat(['guard']);fight(pick(rpool));}
+  } else if(r<.55){
+    log('Abandoned stash.');G.cred+=10;if(Math.random()<.4&&carryWeight()<maxCarry()){G.inv.push('medkit');log('Medkit found.','good');}
+    tryFindLore(zone);update();intro();
+  } else {log('Zone quiet.','dim');tryFindLore(zone);intro();}
+}
+
+function travel(zone,el){
+  if(G.inCombat){log('Cannot travel during combat.','danger');return;}
+  G.location=zone;advanceTurn();
+  document.querySelectorAll('.node').forEach(function(n){n.classList.remove('active');});
+  if(el)el.classList.add('active');
+  log('>> Moving to '+zone+(G.isNight?' [NIGHT]':'')+'...');storyTick();
+  var avg=0;Object.keys(G.world).forEach(function(z){avg+=G.world[z].threat;});avg/=Object.keys(G.world).length;
+  if(avg>4)log('// WORLD STATUS: HIGH DANGER //','danger');
+  if(zone==='BRIDGE'&&!G.flags.bridge_bypassed){G.chapter>=2?fight(['guard','grunt']):fight('grunt');return;}
+  if(zone==='CHURCH'&&G.flags.s4_step===2){fight(['high_cultist','cultist','cultist']);return;}
+  if(zone==='DEPTHS'){if(!G.flags.boss_dead)fight('boss');else log('The Depths are silent now.','dim');return;}
+  if(zone==='MARKET'){shop();return;}
+  if(zone==='TOWER'){if(!G.flags.s5_offered){log('You need a mission reason to enter the Tower.','dim');intro();}else s5_step2_perimeter();return;}
+  if(zone==='RAIL'){
+    if(G.flags.s2_offered&&!G.flags.s2_done&&G.flags.s2_step===1){G.flags.s2_step=2;fight('warden');return;}
+    if(G.flags.s3_offered&&!G.flags.s3_done&&G.flags.s3_step===1){G.flags.s3_step=2;fight(['signal_ghost','signal_ghost']);return;}
+    worldEvent(zone);return;
+  }
+  checkMissionProgress();worldEvent(zone);update();
+}
+
+// ═══ SHOP ═════════════════════════════════════════════════════════════════════
+function buy(cost,fn){if(G.cred>=cost){G.cred-=cost;fn();update();}else log('Insufficient CRED.','danger');}
+function shop(){
+  recalcEconomy();var E=G.economy;
+  log(G.isNight?'// BLACK MARKET — Night shift. Prices up. //':'// BLACK MARKET — No names, no receipts //');
+  choices([
+    ['Buy Medkit ('+E.medkit+')',  function(){buy(E.medkit, function(){if(carryWeight()<maxCarry()){G.inv.push('medkit');log('Medkit added.','good');}else log('Carry limit reached.','warn');});}],
+    ['Buy Stim Pack ('+E.stim+')',function(){buy(E.stim,   function(){if(carryWeight()<maxCarry()){G.inv.push('stim');log('Stim added.','good');}else log('Carry limit reached.','warn');});}],
+    ['Buy Nano Patch ('+E.nanopatch+')',function(){buy(E.nanopatch,function(){if(carryWeight()<maxCarry()){G.inv.push('nanopatch');log('Nano Patch added.','good');}else log('Carry limit reached.','warn');});}],
+    ['Buy EMP Grenade ('+E.emp+')',function(){buy(E.emp, function(){if(carryWeight()<maxCarry()){G.inv.push('emp');log('EMP added.','good');}else log('Carry limit reached.','warn');});}],
+    ['Buy Fire Rounds (25)',       function(){buy(25,    function(){if(carryWeight()<maxCarry()){G.inv.push('fire_round');log('Fire Rounds added.','good');}else log('Carry limit reached.','warn');});}],
+    ['Buy Armor Vest (40)',        function(){buy(40,    function(){if(carryWeight()<maxCarry()){equip('armor_vest');}else log('Carry limit reached.','warn');});}],
+    ['Buy SMG ('+E.smg+')',        function(){buy(E.smg,   function(){G.weapon='SMG';   log('SMG equipped.','good');update();});}],
+    ['Buy Rifle ('+E.rifle+')',    function(){buy(E.rifle, function(){G.weapon='RIFLE'; log('Rifle equipped.','good');update();});}],
+    ['Buy Shotgun ('+E.shotgun+')',function(){buy(E.shotgun,function(){G.weapon='SHOTGUN';log('Shotgun equipped.','good');update();});}],
+    ['Weapon Mods >',function(){modShop();}],
+    ['Companions >',function(){renderCompPanel();togglePanel('companel');},'mbtn'],
+    ['Crafting Bench',function(){renderCraftPanel();togglePanel('craftpanel');},'craft-btn'],
+    ['Upgrade Combat skill (50)',  function(){buy(50,function(){upgradeSkill('combat');});}],
+    ['Upgrade Stealth skill (50)', function(){buy(50,function(){upgradeSkill('stealth');});}],
+    ['Upgrade Tech skill (50)',    function(){buy(50,function(){upgradeSkill('tech');});}],
+    ['Leave',function(){intro();}]
+  ]);
+}
+function modShop(){
+  log('// MOD BENCH //');
+  var opts=Object.keys(MODS).map(function(id){
+    var m=MODS[id];var cost=Math.round(m.cost*(hasSkillNode('t3')?0.8:1));
+    return[(G.mods.indexOf(id)!==-1?'INSTALLED — ':'')+m.name+' ['+cost+' CRED] — '+m.effect,function(){installMod(id);modShop();}];
+  });
+  opts.push(['Back',function(){shop();}]);choices(opts);
+}
+
+// ═══ SAVE / LOAD / RESET ══════════════════════════════════════════════════════
+function saveGame(){try{localStorage.setItem('asv_v8',JSON.stringify(G));toast('SAVED');log('Saved.','dim');}catch(e){log('Save failed.','danger');}}
+function loadGame(){try{var raw=localStorage.getItem('asv_v8');if(!raw){log('No save data.','danger');return;}Object.assign(G,JSON.parse(raw));update();toast('LOADED');log('Restored.','good');intro();}catch(e){log('Load failed.','danger');}}
+function resetGameSilent(){
+  G={hp:100,maxHp:100,ammo:12,cred:50,lvl:1,xp:0,xpNext:100,kills:0,wanted:0,chapter:1,turn:0,isNight:false,combo:0,prestige:0,weapon:'PISTOL',location:'SPRAWL',armor:0,inCombat:false,inv:[],mods:[],perks:[],lore:[],achievements:[],newsLog:[],skillXP:{combat:0,stealth:0,tech:0,survival:0},skillLvl:{combat:1,stealth:0,tech:0,survival:0},skillNodes:[],skills:{combat:1,stealth:0,tech:0,survival:0},status:{bleed:0,burn:0,stun:0,shield:0,fireLoaded:0},stats:{dmgDealt:0,dmgTaken:0,crits:0,misses:0,itemsUsed:0,retreats:0,highestDmg:0,totalFights:0,multiKills:0,missionsComplete:0,ghostRuns:0,companionKills:0,counterAttacks:0,envKills:0,comboHits:0,crafted:0},safeHouses:{},zoneEvents:{},world:{SPRAWL:{cleared:false,threat:2},MARKET:{cleared:false,threat:1},LANE:{cleared:false,threat:3},BRIDGE:{cleared:false,threat:4},CHURCH:{cleared:false,threat:5},DEPTHS:{cleared:false,threat:6},TOWER:{cleared:false,threat:7},RAIL:{cleared:false,threat:5}},economy:{medkit:10,stim:25,nanopatch:35,emp:20,smg:30,rifle:50,shotgun:60},factions:{SYNDICATE:0,UNDERSEA:0,CULT:0,STREET:0},relationships:{mara:{score:0},voss:{score:0},kael:{score:0},sable:{score:0},riven:{score:0},echo:{score:0}},flags:{package_seen:false,met_mara:false,bridge_bypassed:false,mara_missing:false,mara_found:false,mara_betrayed:false,mara_finale:false,cult_agro:false,boss_dead:false,mara_q1:false,mara_q2:false,mara_q3:false,mara_q4:false,mara_q5:false,ch2_unlocked:false,ch3_unlocked:false,ch4_unlocked:false,s1_offered:false,s1_step:0,s1_done:false,s1_silent:false,s2_offered:false,s2_step:0,s2_done:false,s3_offered:false,s3_step:0,s3_done:false,s3_broadcast:false,s4_offered:false,s4_step:0,s4_done:false,s4_cult_spared:false,s5_offered:false,s5_step:0,s5_done:false,s5_tower_burned:false,sable_met:false,sable_quest:false,sable_quest_done:false,riven_met:false,riven_intel:false,echo_met:false,echo_allied:false,echo_lore_shared:false,rival_met:false,rival_allied:false,rival_dead:false,rival_interfered_s3:false,rival_interfered_s4:false,rival_tower_helped:false,bounty_active:false,bounty_hunter_spawned:false,bounty_kills:0,comp_offered:false,epilogue_shown:false},companion:null,mara:{active:false,support:false,trust:0},missions:[],codex:[]};
+}
+function resetGame(){localStorage.removeItem('asv_v8');location.reload();}
+
+// ═══ INTRO ════════════════════════════════════════════════════════════════════
+function intro(){
+  if(G.inCombat)return;
+  log('Neon rain collapses over Saint Vale.'+(G.isNight?' The city is darker than usual.':''));
+  log('You carry something you do not fully understand. The city wants it back.');
+  var opts=[
+    ['Cross the Bridge',function(){travel('BRIDGE',document.querySelector('[data-zone="BRIDGE"]'));}],
+    ['Enter Red Lantern District',function(){travel('LANE',document.querySelector('[data-zone="LANE"]'));}],
+    ['Visit the Black Market',function(){travel('MARKET',document.querySelector('[data-zone="MARKET"]'));}],
+    ['Inspect the Package',function(){quest('intro_package');}]
+  ];
+  if(G.chapter>=3)opts.push(['Enter the Cathedral',function(){travel('CHURCH',document.querySelector('[data-zone="CHURCH"]'));}]);
+  if(G.chapter>=4||G.flags.ch4_unlocked)opts.push(['Descend to the Depths',function(){travel('DEPTHS',document.querySelector('[data-zone="DEPTHS"]'));},'wbtn']);
+  if(G.flags.s5_offered||G.flags.s4_done)opts.push(['Breach Syndicate Tower',function(){travel('TOWER',document.querySelector('[data-zone="TOWER"]'));},'wbtn']);
+  if(G.flags.s2_offered||G.flags.s3_offered)opts.push(['Dead Rail',function(){travel('RAIL',document.querySelector('[data-zone="RAIL"]'));}]);
+  if(G.flags.met_mara&&!G.flags.mara_betrayed)opts.push(['Contact Mara',function(){maraDialogue();},'pbtn']);
+  if(G.companion)opts.push([G.companion.emoji+' '+G.companion.name+' (Bond:'+G.companion.bond+')',function(){renderCompPanel();togglePanel('companel');},'mbtn']);
+  if(!G.flags.comp_offered&&G.kills>=3)opts.push(['Find a Companion',function(){offerCompanion();},'mbtn']);
+  if(G.flags.rival_met&&!G.flags.rival_dead&&!G.flags.rival_allied)opts.push(['Deal with Voss',function(){rivalTalk();},'rival-btn']);
+  if(G.flags.sable_met)opts.push(['Visit Sable',function(){sableEncounter();},'npc-btn']);
+  if(G.flags.echo_met&&!G.flags.echo_allied)opts.push(['Talk to Echo',function(){echoAlly();},'npc-btn']);
+  // Ghost Run delivery shortcut if chip is in hand
+  if(G.flags.s1_step===3&&!G.flags.s1_done)opts.push(['Complete Ghost Run delivery',function(){missionSeries1();},'mission']);
+  var active=G.missions.filter(function(m){return m.status==='active';});
+  if(active.length)opts.push(['Missions ('+active.length+')',function(){showMissionLog();},'mbtn']);
+  if(G.flags.boss_dead&&G.flags.s5_done)opts.push(['Review the Ending',function(){triggerEnding();}]);
+  choices(opts);
+}
+
+// ═══ TICK LOOPS ═══════════════════════════════════════════════════════════════
+setInterval(statusTick,5000);
+setInterval(function(){if(!G.inCombat){storyTick();checkMissionProgress();}},8000);
+setInterval(function(){if(!G.inCombat&&G.wanted>0){reduceWanted(1);log('Heat cooling. Wanted reduced.','dim');}},30000);
+
+// ═══ START ════════════════════════════════════════════════════════════════════
+if(!G.mara)G.mara={active:false,support:false,trust:0};
+if(!G.skillXP)G.skillXP={combat:0,stealth:0,tech:0,survival:0};
+if(!G.skillLvl)G.skillLvl={combat:1,stealth:0,tech:0,survival:0};
+if(!G.skillNodes)G.skillNodes=[];
+advanceTurn();
+intro();
+update();
+</script>
+</body>
+</html>
